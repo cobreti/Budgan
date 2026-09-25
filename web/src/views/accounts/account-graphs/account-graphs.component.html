@@ -13,9 +13,8 @@
       </mat-expansion-panel-header>
       <app-recurring-pie-chart
         class="app-recurring-pie-chart"
-        [recurringTransactions]="
-          recurringTransactions()
-        "></app-recurring-pie-chart>
+        [recurringTransactions]="recurringTransactions()"
+        [nonRecurringTransactions]="nonRecurringTransactions()"></app-recurring-pie-chart>
     </mat-expansion-panel>
 
     <mat-expansion-panel class="graph" [expanded]="true">

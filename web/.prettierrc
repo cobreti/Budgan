@@ -3,7 +3,7 @@
   "trailingComma": "es5",
   "endOfLine": "auto",
   "bracketSameLine": true,
-  "printWidth": 200,
+  "printWidth": 120,
   "htmlWhitespaceSensitivity": "ignore",
   "overrides": [
     {

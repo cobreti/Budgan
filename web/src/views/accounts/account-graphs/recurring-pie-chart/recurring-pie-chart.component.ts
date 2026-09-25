@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, effect, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BaseChartDirective } from 'ng2-charts';
 import type { ChartData, ChartOptions, LegendItem } from 'chart.js';
@@ -26,13 +35,24 @@ export type TransactionsByCuratedDescription = Record<string, AccountTransaction
   templateUrl: './recurring-pie-chart.component.html',
   styleUrl: './recurring-pie-chart.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, BaseChartDirective, MatFormField, MatLabel, MatSelect, MatSelectTrigger, MatOption, PiechartTransactionsTableComponent, CommonModule],
+  imports: [
+    TranslatePipe,
+    BaseChartDirective,
+    MatFormField,
+    MatLabel,
+    MatSelect,
+    MatSelectTrigger,
+    MatOption,
+    PiechartTransactionsTableComponent,
+    CommonModule,
+  ],
 })
 export class RecurringPieChartComponent {
   private readonly _transactionService = inject<AccountTransactionService>(ACCOUNT_TRANSACTION_SERVICE);
   private readonly _cdr = inject(ChangeDetectorRef);
 
   readonly recurringTransactions = input.required<StructuredTransactionsByRecurringId>({});
+  readonly nonRecurringTransactions = input.required<AccountTransactionModel[]>();
 
   protected readonly viewTypes: ViewType[] = ['all', 'expense', 'income'];
   protected readonly viewType = signal<ViewType>('all');
@@ -95,7 +115,7 @@ export class RecurringPieChartComponent {
           if (index === undefined) return;
           const d = this.slices()[index];
           this.selectedRecurringTransactionDescription = d.description;
-          this.selectedTransactions.set(this.transactionsByCuratedDescription[d.description]);
+          this.updateSelectedTransactions(this.selectedRecurringTransactionDescription);
           this.selectedColor.set(legendItem.fillStyle?.toString());
           this.selectedName.set(legendItem.text);
         },
@@ -185,12 +205,26 @@ export class RecurringPieChartComponent {
       transactionsByCuratedDescription[curatedDescription] = [...existingTransactions, ...transactions];
     }
 
+    transactionsByCuratedDescription['other'] = this.nonRecurringTransactions();
+
     return transactionsByCuratedDescription;
   }
 
   private updateSelectedTransactions(desc: string) {
     if (desc && this.activeRecurringTransactionDescriptions.includes(desc)) {
-      this.selectedTransactions.set(this.transactionsByCuratedDescription[desc]);
+      switch (this.viewType()) {
+        case 'all':
+          this.selectedTransactions.set(this.transactionsByCuratedDescription[desc]);
+          break;
+        case 'expense':
+          this.selectedTransactions.set(this.transactionsByCuratedDescription[desc].filter((x) => x.amount < 0));
+          break;
+        case 'income':
+          this.selectedTransactions.set(this.transactionsByCuratedDescription[desc].filter((x) => x.amount >= 0));
+          break;
+      }
+
+      // this.selectedTransactions.set(this.transactionsByCuratedDescription[desc]);
     } else {
       this.selectedTransactions.set([]);
     }
