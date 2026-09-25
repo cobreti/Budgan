@@ -1,27 +1,11 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  computed,
-  effect,
-  inject,
-  input,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, effect, inject, input, signal } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 import { BaseChartDirective } from 'ng2-charts';
 import type { ChartData, ChartOptions, LegendItem } from 'chart.js';
 import { MatOption } from '@angular/material/core';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
-import {
-  MatSelect,
-  MatSelectChange,
-  MatSelectTrigger,
-} from '@angular/material/select';
-import {
-  ACCOUNT_TRANSACTION_SERVICE,
-  AccountTransactionService,
-} from '@services/account-transaction.service';
+import { MatSelect, MatSelectChange, MatSelectTrigger } from '@angular/material/select';
+import { ACCOUNT_TRANSACTION_SERVICE, AccountTransactionService } from '@services/account-transaction.service';
 import { StructuredTransactionsByRecurringId } from '@services/account-recurring-transaction.service';
 import { ViewType } from '@/utils/recurring-month';
 import { AccountTransactionModel } from '@/Models/accountTransactionModel';
@@ -29,38 +13,26 @@ import { PiechartTransactionsTableComponent } from './piechart-transactions-tabl
 import { CommonModule } from '@angular/common';
 
 type RecurringSlice = {
-  id: string;
   description: string;
   amount: number;
   income: number;
   expense: number;
 };
 
+export type TransactionsByCuratedDescription = Record<string, AccountTransactionModel[]>;
+
 @Component({
   selector: 'app-recurring-pie-chart',
   templateUrl: './recurring-pie-chart.component.html',
   styleUrl: './recurring-pie-chart.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [
-    TranslatePipe,
-    BaseChartDirective,
-    MatFormField,
-    MatLabel,
-    MatSelect,
-    MatSelectTrigger,
-    MatOption,
-    PiechartTransactionsTableComponent,
-    CommonModule,
-  ],
+  imports: [TranslatePipe, BaseChartDirective, MatFormField, MatLabel, MatSelect, MatSelectTrigger, MatOption, PiechartTransactionsTableComponent, CommonModule],
 })
 export class RecurringPieChartComponent {
-  private readonly _transactionService = inject<AccountTransactionService>(
-    ACCOUNT_TRANSACTION_SERVICE
-  );
+  private readonly _transactionService = inject<AccountTransactionService>(ACCOUNT_TRANSACTION_SERVICE);
   private readonly _cdr = inject(ChangeDetectorRef);
 
-  readonly recurringTransactions =
-    input.required<StructuredTransactionsByRecurringId>({});
+  readonly recurringTransactions = input.required<StructuredTransactionsByRecurringId>({});
 
   protected readonly viewTypes: ViewType[] = ['all', 'expense', 'income'];
   protected readonly viewType = signal<ViewType>('all');
@@ -68,10 +40,11 @@ export class RecurringPieChartComponent {
   protected readonly slices = signal<RecurringSlice[]>([]);
 
   readonly selectedTransactions = signal<AccountTransactionModel[]>([]);
-  selectedRecurringTransactionId = '';
+  selectedRecurringTransactionDescription = '';
   readonly selectedColor = signal<string | undefined>(undefined);
   readonly selectedName = signal<string | undefined>(undefined);
-  activeRecurringTransactionIds: string[] = [];
+  activeRecurringTransactionDescriptions: string[] = [];
+  transactionsByCuratedDescription: TransactionsByCuratedDescription = {};
 
   // Indices manually hidden by clicking a legend entry (Chart.js toggles a
   // pie slice's visibility per data index, not per dataset). Kept in sync
@@ -88,26 +61,17 @@ export class RecurringPieChartComponent {
 
   // Complete total always includes every detected recurring item, regardless
   // of what the user has hidden from the chart's legend.
-  readonly completeTotal = computed(() =>
-    this.slices().reduce((sum, s) => sum + s.amount, 0)
-  );
+  readonly completeTotal = computed(() => this.slices().reduce((sum, s) => sum + s.amount, 0));
 
-  readonly completeIncome = computed(() =>
-    this.slices().reduce((sum, s) => sum + s.income, 0)
-  );
+  readonly completeIncome = computed(() => this.slices().reduce((sum, s) => sum + s.income, 0));
 
-  readonly completeExpenses = computed(() =>
-    this.slices().reduce((sum, s) => sum + s.expense, 0)
-  );
+  readonly completeExpenses = computed(() => this.slices().reduce((sum, s) => sum + s.expense, 0));
 
   // Calculated total only counts slices still visible on the chart.
   readonly visibleTotal = computed(() => {
     const hidden = this.hiddenIndices();
     if (hidden.size === 0) return this.completeTotal();
-    return this.slices().reduce(
-      (sum, s, i) => (hidden.has(i) ? sum : sum + s.amount),
-      0
-    );
+    return this.slices().reduce((sum, s, i) => (hidden.has(i) ? sum : sum + s.amount), 0);
   });
 
   readonly chartOptions: ChartOptions<'pie'> = {
@@ -130,8 +94,8 @@ export class RecurringPieChartComponent {
           const index = legendItem.index;
           if (index === undefined) return;
           const d = this.slices()[index];
-          this.selectedRecurringTransactionId = d.id;
-          this.selectedTransactions.set(this.recurringTransactions()[d.id]);
+          this.selectedRecurringTransactionDescription = d.description;
+          this.selectedTransactions.set(this.transactionsByCuratedDescription[d.description]);
           this.selectedColor.set(legendItem.fillStyle?.toString());
           this.selectedName.set(legendItem.text);
         },
@@ -167,28 +131,17 @@ export class RecurringPieChartComponent {
   }
 
   onPieChartTransactionsTableClosed() {
-    this.activeRecurringTransactionIds = [];
+    this.activeRecurringTransactionDescriptions = [];
     this.selectedTransactions.set([]);
-  }
-
-  private _setIndexHidden(index: number, hidden: boolean): void {
-    this.hiddenIndices.update((prev) => {
-      if (hidden === prev.has(index)) return prev;
-      const next = new Set(prev);
-      if (hidden) next.add(index);
-      else next.delete(index);
-      return next;
-    });
-    this._cdr.markForCheck();
   }
 
   private async updateTransactions(viewType: ViewType): Promise<void> {
     this.slices.set([]);
-    this.activeRecurringTransactionIds = [];
+    this.activeRecurringTransactionDescriptions = [];
 
-    for (const [id, transactions] of Object.entries(
-      this.recurringTransactions()
-    )) {
+    this.transactionsByCuratedDescription = this.getTransactionsByCuratedDescription();
+
+    for (const [desc, transactions] of Object.entries(this.transactionsByCuratedDescription)) {
       let income = 0,
         expense = 0;
 
@@ -210,30 +163,34 @@ export class RecurringPieChartComponent {
         }
         return sum;
       }, 0);
-      const description = transactions[0]?.curatedDescription || 'Unknown';
       if (totalAmount > 0) {
-        this.activeRecurringTransactionIds = [
-          ...this.activeRecurringTransactionIds,
-          id,
-        ];
-        this.slices.update((prev) => [
-          ...prev,
-          { id, description, amount: totalAmount, income, expense },
-        ]);
+        this.activeRecurringTransactionDescriptions = [...this.activeRecurringTransactionDescriptions, desc];
+        this.slices.update((prev) => [...prev, { description: desc, amount: totalAmount, income, expense }]);
       }
-
-      this.slices.update((prev) => prev.sort((a, b) => b.amount - a.amount));
     }
 
-    this.updateSelectedTransactions(this.selectedRecurringTransactionId);
+    this.slices.update((prev) => prev.sort((a, b) => b.amount - a.amount));
+    this.updateSelectedTransactions(this.selectedRecurringTransactionDescription);
 
     this.hiddenIndices.set(new Set());
     this._cdr.markForCheck();
   }
 
-  private updateSelectedTransactions(id: string) {
-    if (id && this.activeRecurringTransactionIds.includes(id)) {
-      this.selectedTransactions.set(this.recurringTransactions()[id]);
+  private getTransactionsByCuratedDescription(): TransactionsByCuratedDescription {
+    const transactionsByCuratedDescription: TransactionsByCuratedDescription = {};
+
+    for (const [_, transactions] of Object.entries(this.recurringTransactions())) {
+      const curatedDescription = transactions[0].curatedDescription;
+      const existingTransactions = transactionsByCuratedDescription[curatedDescription] ?? [];
+      transactionsByCuratedDescription[curatedDescription] = [...existingTransactions, ...transactions];
+    }
+
+    return transactionsByCuratedDescription;
+  }
+
+  private updateSelectedTransactions(desc: string) {
+    if (desc && this.activeRecurringTransactionDescriptions.includes(desc)) {
+      this.selectedTransactions.set(this.transactionsByCuratedDescription[desc]);
     } else {
       this.selectedTransactions.set([]);
     }

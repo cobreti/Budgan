@@ -3,18 +3,20 @@
   "trailingComma": "es5",
   "endOfLine": "auto",
   "bracketSameLine": true,
+  "printWidth": 200,
   "htmlWhitespaceSensitivity": "ignore",
-  "overrides": [  
-    {  
-      "files": "*.html",  
-      "options": {  
-        "parser": "angular"  
-      }  
-    },  
-    {  
-      "files": "*.ts",  
-      "options": {  
-        "parser": "typescript"  
-      }  
-    }  
-  ]  }
+  "overrides": [
+    {
+      "files": "*.html",
+      "options": {
+        "parser": "angular"
+      }
+    },
+    {
+      "files": "*.ts",
+      "options": {
+        "parser": "typescript"
+      }
+    }
+  ]
+}
