@@ -151,8 +151,8 @@ export class RecurringPieChartComponent {
   }
 
   onPieChartTransactionsTableClosed() {
-    this.activeRecurringTransactionDescriptions = [];
     this.selectedTransactions.set([]);
+    this.selectedRecurringTransactionDescription = '';
   }
 
   private async updateTransactions(viewType: ViewType): Promise<void> {
