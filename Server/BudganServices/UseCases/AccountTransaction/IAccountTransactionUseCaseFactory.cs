@@ -7,6 +7,7 @@ using BudganServices.UseCases.AccountTransaction.GetCountByAccount;
 using BudganServices.UseCases.AccountTransaction.GetDateRange;
 using BudganServices.UseCases.AccountTransaction.GetList;
 using BudganServices.UseCases.AccountTransaction.GetListByAccount;
+using BudganServices.UseCases.AccountTransaction.GetNonRecurringTransactionsByAccount;
 using BudganServices.UseCases.AccountTransaction.GetPageByAccount;
 using BudganServices.UseCases.AccountTransaction.GetSnapshot;
 using BudganServices.UseCases.AccountTransaction.RecalculateBalances;
@@ -35,4 +36,7 @@ public interface IAccountTransactionUseCaseFactory
     IDeleteSnapshotAccountTransactionUseCase DeleteSnapshotUseCase(Guid accountId);
     IRecalculateBalancesAccountTransactionUseCase RecalculateBalancesUseCase(Guid accountId);
     IGetDateRangeUseCase GetDateRangeUseCase(Guid accountId);
+
+    IGetNonRecurringTransactionsByAccountUseCase GetNonRecurringTransactionsByAccountUseCase(Guid accountId,
+        DateOnly startDate, DateOnly endDate);
 }

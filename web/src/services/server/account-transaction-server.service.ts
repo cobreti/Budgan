@@ -9,6 +9,7 @@ import {
   TransactionsDateRange,
   TransactionSort,
 } from '@services/account-transaction.service';
+import { formatIsoDate } from '@/utils/date';
 
 interface AccountTransactionDto {
   id: string;
@@ -172,7 +173,12 @@ export class AccountTransactionServiceServerImpl implements AccountTransactionSe
     startDate: Date,
     endDate: Date
   ): Promise<AccountTransactionModel[]> {
-    return [];
+    const query = `startDate=${formatIsoDate(startDate)}&endDate=${formatIsoDate(endDate)}`;
+    const result = await this.httpClient.get<ApiResult<AccountTransactionDto[]>>(
+      `/api/AccountTransaction/Account/${accountId}/NonRecurringTransactions?${query}`
+    );
+
+    return result.successValue.map((dto) => this._toModel(dto));
   }
 
   async getById(id: string): Promise<AccountTransactionModel> {
