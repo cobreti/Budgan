@@ -23,7 +23,6 @@ import { CommonModule } from '@angular/common';
 
 type RecurringSlice = {
   description: string;
-  amount: number;
   income: number;
   expense: number;
 };
@@ -72,27 +71,30 @@ export class RecurringPieChartComponent {
   protected readonly hiddenIndices = signal<ReadonlySet<number>>(new Set());
 
   readonly chartData = computed<ChartData<'pie'>>(() => {
-    const slices = this.slices();
+    const slices = this.currentViewSlices();
     return {
       labels: slices.map((s) => s.description),
-      datasets: [{ data: slices.map((s) => s.amount) }],
+      datasets:
+        this.viewType() == 'expense'
+          ? [{ data: slices.map((s) => s.expense) }]
+          : [{ data: slices.map((s) => s.income) }],
     };
   });
 
-  // Complete total always includes every detected recurring item, regardless
-  // of what the user has hidden from the chart's legend.
-  readonly completeTotal = computed(() => this.slices().reduce((sum, s) => sum + s.amount, 0));
+  readonly currentViewSlices = computed(() => {
+    if (this.viewType() == 'expense') {
+      return this.slices()
+        .filter((x) => x.expense > 0)
+        .sort((a, b) => b.expense - a.expense);
+    }
 
-  readonly completeIncome = computed(() => this.slices().reduce((sum, s) => sum + s.income, 0));
-
-  readonly completeExpenses = computed(() => this.slices().reduce((sum, s) => sum + s.expense, 0));
-
-  // Calculated total only counts slices still visible on the chart.
-  readonly visibleTotal = computed(() => {
-    const hidden = this.hiddenIndices();
-    if (hidden.size === 0) return this.completeTotal();
-    return this.slices().reduce((sum, s, i) => (hidden.has(i) ? sum : sum + s.amount), 0);
+    return this.slices()
+      .filter((x) => x.income > 0)
+      .sort((a, b) => b.income - a.income);
   });
+  readonly completeIncome = computed(() => this.slices().reduce((sum, s) => sum + s.income, 0));
+  readonly completeExpenses = computed(() => this.slices().reduce((sum, s) => sum + s.expense, 0));
+  readonly completeBalance = computed(() => this.completeIncome() - this.completeExpenses());
 
   readonly chartOptions: ChartOptions<'pie'> = {
     responsive: true,
@@ -172,21 +174,10 @@ export class RecurringPieChartComponent {
         }
       }
 
-      const totalAmount = transactions.reduce((sum, t) => {
-        if (viewType == 'expense' && t.amount < 0) {
-          return sum + Math.abs(t.amount);
-        } else if (viewType == 'income' && t.amount > 0) {
-          return sum + t.amount;
-        }
-        return sum;
-      }, 0);
-      if (totalAmount > 0) {
-        this.activeRecurringTransactionDescriptions = [...this.activeRecurringTransactionDescriptions, desc];
-        this.slices.update((prev) => [...prev, { description: desc, amount: totalAmount, income, expense }]);
-      }
+      this.activeRecurringTransactionDescriptions = [...this.activeRecurringTransactionDescriptions, desc];
+      this.slices.update((prev) => [...prev, { description: desc, income, expense }]);
     }
 
-    this.slices.update((prev) => prev.sort((a, b) => b.amount - a.amount));
     this.updateSelectedTransactions(this.selectedRecurringTransactionDescription);
 
     this.hiddenIndices.set(new Set());

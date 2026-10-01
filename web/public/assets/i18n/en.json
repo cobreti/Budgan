@@ -147,6 +147,7 @@
     "total": "Total",
     "totalIncome": "total incomes",
     "totalExpense": "total expenses",
+    "balance": "balance",
     "completeTotal": "Total (all items)"
   },
   "accountSnapshot": {
