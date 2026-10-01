@@ -54,8 +54,8 @@ export class RecurringPieChartComponent {
   readonly recurringTransactions = input.required<StructuredTransactionsByRecurringId>({});
   readonly nonRecurringTransactions = input.required<AccountTransactionModel[]>();
 
-  protected readonly viewTypes: ViewType[] = ['all', 'expense', 'income'];
-  protected readonly viewType = signal<ViewType>('all');
+  protected readonly viewTypes: ViewType[] = ['expense', 'income'];
+  protected readonly viewType = signal<ViewType>('expense');
 
   protected readonly slices = signal<RecurringSlice[]>([]);
 
@@ -134,8 +134,7 @@ export class RecurringPieChartComponent {
 
   viewTypeLabelKey(viewType: ViewType): string {
     if (viewType === 'expense') return 'recurringPieChart.expenses';
-    if (viewType === 'income') return 'recurringPieChart.incomes';
-    return 'recurringPieChart.all';
+    return 'recurringPieChart.incomes';
   }
 
   onViewTypeChange(change: MatSelectChange): void {
@@ -178,8 +177,6 @@ export class RecurringPieChartComponent {
           return sum + Math.abs(t.amount);
         } else if (viewType == 'income' && t.amount > 0) {
           return sum + t.amount;
-        } else if (viewType == 'all') {
-          return sum + Math.abs(t.amount);
         }
         return sum;
       }, 0);
@@ -213,9 +210,6 @@ export class RecurringPieChartComponent {
   private updateSelectedTransactions(desc: string) {
     if (desc && this.activeRecurringTransactionDescriptions.includes(desc)) {
       switch (this.viewType()) {
-        case 'all':
-          this.selectedTransactions.set(this.transactionsByCuratedDescription[desc]);
-          break;
         case 'expense':
           this.selectedTransactions.set(this.transactionsByCuratedDescription[desc].filter((x) => x.amount < 0));
           break;
@@ -223,8 +217,6 @@ export class RecurringPieChartComponent {
           this.selectedTransactions.set(this.transactionsByCuratedDescription[desc].filter((x) => x.amount >= 0));
           break;
       }
-
-      // this.selectedTransactions.set(this.transactionsByCuratedDescription[desc]);
     } else {
       this.selectedTransactions.set([]);
     }
