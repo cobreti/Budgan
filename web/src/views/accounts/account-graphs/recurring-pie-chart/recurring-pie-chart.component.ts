@@ -115,7 +115,8 @@ export class RecurringPieChartComponent {
         onClick: (_event, legendItem: LegendItem, legend) => {
           const index = legendItem.index;
           if (index === undefined) return;
-          const d = this.slices()[index];
+          const d = this.currentViewSlices()[index];
+          if (!d) return;
           this.selectedRecurringTransactionDescription = d.description;
           this.updateSelectedTransactions(this.selectedRecurringTransactionDescription);
           this.selectedColor.set(legendItem.fillStyle?.toString());
