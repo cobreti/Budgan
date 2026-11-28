@@ -139,7 +139,6 @@
     "startMonth": "Mois de début",
     "endMonth": "Mois de fin",
     "viewType": "Affichage",
-    "all": "Tout",
     "expenses": "Dépenses",
     "incomes": "Revenus",
     "ariaLabel": "Diagramme circulaire des transactions récurrentes",
@@ -148,6 +147,7 @@
     "total": "Total",
     "totalIncome": "revenus total",
     "totalExpense": "dépenses total",
+    "balance": "balance",
     "completeTotal": "Total (tous les éléments)"
   },
   "accountSnapshot": {

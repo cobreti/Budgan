@@ -8,6 +8,7 @@ using BudganServices.UseCases.AccountTransaction.GetCountByAccount;
 using BudganServices.UseCases.AccountTransaction.GetDateRange;
 using BudganServices.UseCases.AccountTransaction.GetList;
 using BudganServices.UseCases.AccountTransaction.GetListByAccount;
+using BudganServices.UseCases.AccountTransaction.GetNonRecurringTransactionsByAccount;
 using BudganServices.UseCases.AccountTransaction.GetPageByAccount;
 using BudganServices.UseCases.AccountTransaction.GetSnapshot;
 using BudganServices.UseCases.AccountTransaction.RecalculateBalances;
@@ -88,4 +89,11 @@ internal class AccountTransactionUseCaseFactory : IAccountTransactionUseCaseFact
     {
         return new GetDateRangeUseCase(this._accountTransactionRepository, accountId);
     }
+
+    public IGetNonRecurringTransactionsByAccountUseCase GetNonRecurringTransactionsByAccountUseCase(Guid accountId,
+        DateOnly startDate, DateOnly endDate)
+    {
+        return new GetNonRecurringTransactionsByAccountUseCase(this._accountTransactionRepository, accountId, startDate, endDate);
+    }
+
 }

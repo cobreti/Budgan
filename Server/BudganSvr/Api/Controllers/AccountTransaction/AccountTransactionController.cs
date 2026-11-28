@@ -1,3 +1,4 @@
+using System.Globalization;
 using BudganGlobal.Errors;
 using BudganGlobal.Errors.Exceptions;
 using BudganInfra.Repositories.AccountTransaction.GetPageByAccount;
@@ -118,6 +119,44 @@ public class AccountTransactionController : ControllerBase
     public async Task<IActionResult> ListByAccount(Guid accountId)
     {
         var useCase = this._accountTransactionUseCaseFactory.ListByAccountUseCase(accountId);
+
+        await useCase.ExecuteAsync();
+
+        var model = useCase.ResultValue
+            .Select(x => new AccountTransactionListItem
+            {
+                Id = x.Id,
+                AccountId = x.AccountId,
+                FileId = x.FileId,
+                CardNumber = x.CardNumber,
+                DateInscriptionAsString = x.DateInscriptionAsString,
+                Amount = x.Amount,
+                Balance = x.Balance,
+                BalanceDateOffset = x.BalanceDateOffset,
+                Description = x.Description,
+                CuratedDescription = x.CuratedDescription,
+                UniqueKey = x.UniqueKey,
+                RecurringId = x.RecurringId,
+                RecordType = ToRecordTypeString(x.RecordType),
+            })
+            .ToList();
+
+        return this.Ok(new ApiSuccessResult<List<AccountTransactionListItem>>(model));
+    }
+
+    [HttpGet]
+    [Route("Account/{accountId}/NonRecurringTransactions")]
+    [ProducesResponseType<ApiSuccessResult<List<AccountTransactionListItem>>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetNonRecurringTransactionsByAccount(
+        Guid accountId,
+        [FromQuery] string startDate,
+        [FromQuery] string endDate)
+    {
+        var start = DateOnly.ParseExact(startDate, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var end = DateOnly.ParseExact(endDate, "yyyy-MM-dd", CultureInfo.InvariantCulture);
+
+        var useCase =
+            this._accountTransactionUseCaseFactory.GetNonRecurringTransactionsByAccountUseCase(accountId, start, end);
 
         await useCase.ExecuteAsync();
 

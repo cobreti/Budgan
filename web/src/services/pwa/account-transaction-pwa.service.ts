@@ -8,23 +8,20 @@ import {
   buildTransactionUniqueKey,
 } from '@models/accountTransactionModel';
 import { Result } from '@app-types/result';
-import {
-  ID_GENERATOR_SERVICE,
-  IdGeneratorService,
-} from '@services/id-generator.service';
+import { ID_GENERATOR_SERVICE, IdGeneratorService } from '@services/id-generator.service';
 import {
   AccountTransactionService,
   TransactionPage,
   TransactionsDateRange,
   TransactionSort,
 } from '@services/account-transaction.service';
+import { formatIsoDate } from '@/utils/date';
 
 @Injectable({ providedIn: 'root' })
 export class AccountTransactionServicePwaImpl implements AccountTransactionService {
   private readonly _indexDb = inject(IndexdbService);
   private readonly _transactionsVersion = signal(0);
-  private readonly _idGenerator =
-    inject<IdGeneratorService>(ID_GENERATOR_SERVICE);
+  private readonly _idGenerator = inject<IdGeneratorService>(ID_GENERATOR_SERVICE);
 
   readonly transactionsVersion: Signal<number> = this._transactionsVersion;
 
@@ -33,10 +30,7 @@ export class AccountTransactionServicePwaImpl implements AccountTransactionServi
   }
 
   async getCountByAccount(accountId: string): Promise<number> {
-    return this._indexDb.accountTransactionsTable
-      .where('accountId')
-      .equals(accountId)
-      .count();
+    return this._indexDb.accountTransactionsTable.where('accountId').equals(accountId).count();
   }
 
   async getPageByAccount(
@@ -45,10 +39,7 @@ export class AccountTransactionServicePwaImpl implements AccountTransactionServi
     pageSize: number,
     sort: TransactionSort
   ): Promise<TransactionPage> {
-    const all = await this._indexDb.accountTransactionsTable
-      .where('accountId')
-      .equals(accountId)
-      .toArray();
+    const all = await this._indexDb.accountTransactionsTable.where('accountId').equals(accountId).toArray();
 
     const sorted = this._sortTransactions(all, sort);
     const totalPages = Math.ceil(sorted.length / pageSize);
@@ -57,10 +48,7 @@ export class AccountTransactionServicePwaImpl implements AccountTransactionServi
     return { transactions, totalPages, page };
   }
 
-  private _sortTransactions(
-    transactions: AccountTransactionModel[],
-    sort: TransactionSort
-  ): AccountTransactionModel[] {
+  private _sortTransactions(transactions: AccountTransactionModel[], sort: TransactionSort): AccountTransactionModel[] {
     const sign = sort.direction === 'desc' ? -1 : 1;
     return [...transactions].sort((a, b) => {
       switch (sort.field) {
@@ -71,9 +59,7 @@ export class AccountTransactionServicePwaImpl implements AccountTransactionServi
         case 'description':
           return sign * a.description.localeCompare(b.description);
         case 'dateInscription': {
-          const dateCmp = a.dateInscriptionAsString.localeCompare(
-            b.dateInscriptionAsString
-          );
+          const dateCmp = a.dateInscriptionAsString.localeCompare(b.dateInscriptionAsString);
           if (dateCmp !== 0) return sign * dateCmp;
           const aOff = a.balanceDateOffset ?? 0;
           const bOff = b.balanceDateOffset ?? 0;
@@ -91,13 +77,7 @@ export class AccountTransactionServicePwaImpl implements AccountTransactionServi
     amount: number,
     description: string
   ): Promise<Result<string>> {
-    const uniqueKey = buildTransactionUniqueKey(
-      accountId,
-      cardNumber,
-      dateInscriptionAsString,
-      amount,
-      description
-    );
+    const uniqueKey = buildTransactionUniqueKey(accountId, cardNumber, dateInscriptionAsString, amount, description);
     const id = this._idGenerator.generateId();
     const range = 0.15;
     const lower = Math.floor((amount * (1 - range)) / 5) * 5;
@@ -131,11 +111,7 @@ export class AccountTransactionServicePwaImpl implements AccountTransactionServi
     return buildSnapshotUniqueKey(accountId);
   }
 
-  async setSnapshot(
-    accountId: string,
-    dateAsString: string,
-    amount: number
-  ): Promise<Result<string>> {
+  async setSnapshot(accountId: string, dateAsString: string, amount: number): Promise<Result<string>> {
     const uniqueKey = this.snapshotId(accountId);
     const existing = await this._indexDb.accountTransactionsTable
       .where('[accountId+uniqueKey]')
@@ -161,32 +137,48 @@ export class AccountTransactionServicePwaImpl implements AccountTransactionServi
     return { success: true, value: id };
   }
 
-  async getSnapshot(
-    accountId: string
-  ): Promise<AccountTransactionModel | undefined> {
+  async getSnapshot(accountId: string): Promise<AccountTransactionModel | undefined> {
     const uniqueKey = this.snapshotId(accountId);
-    return this._indexDb.accountTransactionsTable
-      .where('[accountId+uniqueKey]')
-      .equals([accountId, uniqueKey])
-      .first();
+    return this._indexDb.accountTransactionsTable.where('[accountId+uniqueKey]').equals([accountId, uniqueKey]).first();
   }
 
   async deleteSnapshot(accountId: string): Promise<void> {
     const uniqueKey = this.snapshotId(accountId);
-    await this._indexDb.accountTransactionsTable
-      .where('[accountId+uniqueKey]')
-      .equals([accountId, uniqueKey])
-      .delete();
+    await this._indexDb.accountTransactionsTable.where('[accountId+uniqueKey]').equals([accountId, uniqueKey]).delete();
     await this.recalculateBalances(accountId);
   }
 
-  async getListByAccount(
-    accountId: string
+  async getListByAccount(accountId: string): Promise<AccountTransactionModel[]> {
+    return this._indexDb.accountTransactionsTable.where('accountId').equals(accountId).toArray();
+  }
+
+  async getNonRecurrentTransactionsByAccount(
+    accountId: string,
+    startDate: Date,
+    endDate: Date
   ): Promise<AccountTransactionModel[]> {
-    return this._indexDb.accountTransactionsTable
+    const startDateAsString = formatIsoDate(startDate);
+    const endDateAsString = formatIsoDate(endDate);
+
+    const recurringPatterns = await this._indexDb.recurringTransactionsTable
       .where('accountId')
       .equals(accountId)
       .toArray();
+    const recurringIds = new Set(recurringPatterns.map((r) => r.id));
+
+    const transactions = await this._indexDb.accountTransactionsTable.where('accountId').equals(accountId).toArray();
+
+    const filteredTransactions = transactions
+      .filter(
+        (t) =>
+          t.recordType === AccountTransactionRecordType.normal &&
+          !recurringIds.has(t.recurringId) &&
+          t.dateInscriptionAsString >= startDateAsString &&
+          t.dateInscriptionAsString <= endDateAsString
+      )
+      .sort((a, b) => a.dateInscriptionAsString.localeCompare(b.dateInscriptionAsString));
+
+    return filteredTransactions;
   }
 
   async getById(id: string): Promise<AccountTransactionModel> {
@@ -215,23 +207,16 @@ export class AccountTransactionServicePwaImpl implements AccountTransactionServi
    */
   async recalculateBalances(accountId: string): Promise<void> {
     // Load every record for this account: the (optional) snapshot plus normal rows.
-    const all = await this._indexDb.accountTransactionsTable
-      .where('accountId')
-      .equals(accountId)
-      .toArray();
+    const all = await this._indexDb.accountTransactionsTable.where('accountId').equals(accountId).toArray();
 
     // The snapshot is the anchor; there is at most one per account.
-    const snapshot = all.find(
-      (t) => t.recordType === AccountTransactionRecordType.snapshot
-    );
+    const snapshot = all.find((t) => t.recordType === AccountTransactionRecordType.snapshot);
 
     // Normal rows in chronological order; uniqueKey is a stable tiebreaker for equal dates.
     const normal = all
       .filter((t) => t.recordType === AccountTransactionRecordType.normal)
       .sort((a, b) => {
-        const dateCmp = a.dateInscriptionAsString.localeCompare(
-          b.dateInscriptionAsString
-        );
+        const dateCmp = a.dateInscriptionAsString.localeCompare(b.dateInscriptionAsString);
         if (dateCmp !== 0) return dateCmp;
         return a.uniqueKey.localeCompare(b.uniqueKey);
       });
@@ -263,12 +248,8 @@ export class AccountTransactionServicePwaImpl implements AccountTransactionServi
     // `afterOrEqual` includes the snapshot date itself (forward pass);
     // `before` is everything strictly earlier (backward pass).
     const snapshotDate = snapshot.dateInscriptionAsString;
-    const before = normal.filter(
-      (t) => t.dateInscriptionAsString < snapshotDate
-    );
-    const afterOrEqual = normal.filter(
-      (t) => t.dateInscriptionAsString >= snapshotDate
-    );
+    const before = normal.filter((t) => t.dateInscriptionAsString < snapshotDate);
+    const afterOrEqual = normal.filter((t) => t.dateInscriptionAsString >= snapshotDate);
 
     // Forward pass: start at the snapshot balance and ADD each later amount.
     // Offset increases (+1, +2, ...) the further a row is after the snapshot.

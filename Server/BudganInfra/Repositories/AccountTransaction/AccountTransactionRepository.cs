@@ -5,6 +5,7 @@ using BudganInfra.Repositories.AccountTransaction.GetCountByAccount;
 using BudganInfra.Repositories.AccountTransaction.GetDateRange;
 using BudganInfra.Repositories.AccountTransaction.GetList;
 using BudganInfra.Repositories.AccountTransaction.GetListByAccount;
+using BudganInfra.Repositories.AccountTransaction.GetNonRecurringTransactionsByAccount;
 using BudganInfra.Repositories.AccountTransaction.GetPageByAccount;
 using BudganInfra.Repositories.AccountTransaction.GetSnapshot;
 using BudganInfra.Repositories.AccountTransaction.Save;
@@ -78,5 +79,13 @@ internal class AccountTransactionRepository : IAccountTransactionRepository
     public IGetDateRangeRepoOp GetDateRangeRepoOp(Guid accountId)
     {
         return new GetDateRangeRepoOp(this._dataContext, accountId);
+    }
+
+    public IGetNonRecurringTransactionsByAccountRepoOp GetNonRecurringTransactionsByAccountRepoOperation(
+        Guid accountId, 
+        DateOnly startDate,
+        DateOnly endDate)
+    {
+        return new GetNonRecurringTransactionsByAccountRepoOp(this._dataContext, accountId, startDate, endDate);
     }
 }

@@ -29,29 +29,19 @@
             [attr.aria-label]="'recurringPieChart.ariaLabel' | translate"
             role="img"></canvas>
         </div>
-        <p
-          class="recurring-pie-chart__total"
-          data-testid="recurring-pie-chart-total">
-          @if (viewType() == 'all' || viewType() == 'income') {
-            <span>
-              {{ 'recurringPieChart.totalIncome' | translate }}:
-              {{ formatTotal(completeIncome()) }}
-            </span>
-          }
-          @if (viewType() == 'all') {
-            <span style="margin-right: 2em"></span>
-          }
-          @if (viewType() == 'all' || viewType() == 'expense') {
-            <span>
-              {{ 'recurringPieChart.totalExpense' | translate }}:
-              {{ formatTotal(completeExpenses()) }}
-            </span>
-          }
-          @if (viewType() == 'all') {
-            <span style="margin-right: 2em"></span>
-            {{ 'recurringPieChart.total' | translate }}:
-            {{ formatTotal(completeTotal()) }}
-          }
+        <p class="recurring-pie-chart__total" data-testid="recurring-pie-chart-total">
+          <span class="income">
+            {{ 'recurringPieChart.totalIncome' | translate }}:
+            {{ formatTotal(completeIncome()) }}
+          </span>
+          <span class="expenses">
+            {{ 'recurringPieChart.totalExpense' | translate }}:
+            {{ formatTotal(completeExpenses()) }}
+          </span>
+          <span class="balance">
+            {{ 'recurringPieChart.balance' | translate }}:
+            {{ formatTotal(completeBalance()) }}
+          </span>
         </p>
       } @else {
         <p class="recurring-pie-chart__empty">

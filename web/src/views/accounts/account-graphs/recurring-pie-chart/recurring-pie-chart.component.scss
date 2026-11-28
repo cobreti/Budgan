@@ -63,11 +63,21 @@
     margin: 0;
     text-align: center;
     color: var(--mat-sys-on-surface-variant, inherit);
-  }
 
-  &__total-complete {
-    font-size: 0.9em;
-    opacity: 0.8;
+    .expenses {
+      margin-right: 1em;
+      margin-left: 1em;
+    }
+
+    .income {
+      margin-right: 1em;
+      margin-left: 1em;
+    }
+
+    .balance {
+      margin-right: 1em;
+      margin-left: 1em;
+    }
   }
 
   &__empty {

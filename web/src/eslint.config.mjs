@@ -13,15 +13,10 @@ export default defineConfig([
           project: ['tsconfig.json'],
           createDefaultProgram: true,
         },
-        extends: [
-          'plugin:@angular-eslint/recommended',
-          'plugin:@angular-eslint/template/process-inline-templates',
-        ],
+        extends: ['plugin:@angular-eslint/recommended', 'plugin:@angular-eslint/template/process-inline-templates'],
         rules: {
-          '@angular-eslint/component-selector': [
-            'error',
-            { prefix: 'app', style: 'kebab-case', type: 'element' },
-          ],
+          curly: ['error', 'all'],
+          '@angular-eslint/component-selector': ['error', { prefix: 'app', style: 'kebab-case', type: 'element' }],
         },
       },
       {

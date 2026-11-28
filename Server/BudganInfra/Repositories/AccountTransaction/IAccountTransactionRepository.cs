@@ -4,6 +4,7 @@ using BudganInfra.Repositories.AccountTransaction.GetCountByAccount;
 using BudganInfra.Repositories.AccountTransaction.GetDateRange;
 using BudganInfra.Repositories.AccountTransaction.GetList;
 using BudganInfra.Repositories.AccountTransaction.GetListByAccount;
+using BudganInfra.Repositories.AccountTransaction.GetNonRecurringTransactionsByAccount;
 using BudganInfra.Repositories.AccountTransaction.GetPageByAccount;
 using BudganInfra.Repositories.AccountTransaction.GetSnapshot;
 using BudganInfra.Repositories.AccountTransaction.Save;
@@ -33,4 +34,9 @@ public interface IAccountTransactionRepository
         List<DaoAccountTransactionBalanceUpdate> updates);
 
     IGetDateRangeRepoOp GetDateRangeRepoOp(Guid accountId);
+
+    IGetNonRecurringTransactionsByAccountRepoOp GetNonRecurringTransactionsByAccountRepoOperation(
+        Guid accountId, 
+        DateOnly startDate,
+        DateOnly endDate);
 }
