@@ -1,0 +1,181 @@
+<div class="columns-mapping-form" [formGroup]="form">
+        <div class="columns-mapping-form__file-picker">
+          <div class="columns-mapping-form__picker-column">
+            <button
+              mat-stroked-button
+              type="button"
+              [disabled]="!canChooseCsvFile()"
+              (click)="fileInput.click()"
+            >
+              {{ 'newColumnsMapping.chooseFile' | translate }}
+            </button>
+            <input
+              #fileInput
+              type="file"
+              accept=".csv"
+              hidden
+              [disabled]="!canChooseCsvFile()"
+              (change)="onFileSelected($event)"
+            />
+            @if (selectedFileSource() === 'native') {
+              <span class="columns-mapping-form__file-name">{{
+                selectedFileName()
+              }}</span>
+            } @else if (selectedFileSource() === null) {
+              <span class="columns-mapping-form__file-name">{{
+                'newColumnsMapping.noFileChosen' | translate
+              }}</span>
+            }
+            @if (csvParseError()) {
+              <span class="columns-mapping-form__file-error">{{
+                csvParseError()
+              }}</span>
+            }
+          </div>
+
+          <div class="columns-mapping-form__picker-column">
+            <button
+              mat-stroked-button
+              type="button"
+              data-testid="columns-mapping-form-demo-btn"
+              (click)="onLoadDemoStatement()"
+            >
+              {{ 'newColumnsMapping.loadDemo' | translate }}
+            </button>
+            @if (selectedFileSource() === 'demo') {
+              <span class="columns-mapping-form__file-name">{{
+                selectedFileName()
+              }}</span>
+            }
+          </div>
+        </div>
+
+        <div class="columns-mapping-form__columns">
+          <div class="columns-mapping-form__field">
+            <mat-form-field>
+              <mat-label>{{
+                'newColumnsMapping.cardNumberColumn' | translate
+              }}</mat-label>
+              <mat-select formControlName="cardNumberColumnIndex">
+                @for (header of csvHeaders(); track $index) {
+                  <mat-option [value]="$index">{{ header }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            @if (cardNumberSample()) {
+              <span class="columns-mapping-form__sample-value">
+                {{ 'newColumnsMapping.sampleValueLabel' | translate }}:
+                {{ cardNumberSample() }}
+              </span>
+            }
+          </div>
+
+          <fieldset class="columns-mapping-form__date-group">
+            <legend>
+              {{ 'newColumnsMapping.dateGroupLabel' | translate }}
+            </legend>
+            <div class="columns-mapping-form__date-row">
+              <div class="columns-mapping-form__field">
+                <mat-form-field>
+                  <mat-label>{{
+                    'newColumnsMapping.dateInscriptionColumn' | translate
+                  }}</mat-label>
+                  <mat-select formControlName="dateInscriptionColumnIndex">
+                    @for (header of csvHeaders(); track $index) {
+                      <mat-option [value]="$index">{{ header }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                @if (dateInscriptionSample()) {
+                  <span class="columns-mapping-form__sample-value">
+                    {{ 'newColumnsMapping.sampleValueLabel' | translate }}:
+                    {{ dateInscriptionSample() }}
+                  </span>
+                }
+              </div>
+              <div class="columns-mapping-form__field">
+                <mat-form-field>
+                  <mat-label>{{
+                    'newColumnsMapping.dateFormatPresetLabel' | translate
+                  }}</mat-label>
+                  <mat-select formControlName="dateFormat">
+                    @for (preset of dateFormatPresets; track preset.pattern) {
+                      <mat-option [value]="preset.pattern">{{
+                        preset.label
+                      }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (form.controls.dateFormat.hasError('required')) {
+                    <mat-error>{{
+                      'newColumnsMapping.dateFormatRequired' | translate
+                    }}</mat-error>
+                  } @else if (
+                    form.controls.dateFormat.hasError('dateSampleMismatch')
+                  ) {
+                    <mat-error>{{
+                      'newColumnsMapping.dateFormatMismatch' | translate
+                    }}</mat-error>
+                  }
+                </mat-form-field>
+                @if (dateFormatPreview(); as preview) {
+                  @if (preview.success) {
+                    <span class="columns-mapping-form__date-preview">
+                      {{
+                        'newColumnsMapping.dateFormatPreviewLabel' | translate
+                      }}:
+                      {{ formatPreviewDate(preview.date) }}
+                    </span>
+                  }
+                }
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="columns-mapping-form__field">
+            <mat-form-field>
+              <mat-label>{{
+                'newColumnsMapping.amountColumn' | translate
+              }}</mat-label>
+              <mat-select formControlName="amountColumnIndex">
+                @for (header of csvHeaders(); track $index) {
+                  <mat-option [value]="$index">{{ header }}</mat-option>
+                }
+              </mat-select>
+              @if (
+                form.controls.amountColumnIndex.hasError(
+                  'amountSampleNotNumeric'
+                )
+              ) {
+                <mat-error>{{
+                  'newColumnsMapping.amountColumnNotNumeric' | translate
+                }}</mat-error>
+              }
+            </mat-form-field>
+            @if (amountSample()) {
+              <span class="columns-mapping-form__sample-value">
+                {{ 'newColumnsMapping.sampleValueLabel' | translate }}:
+                {{ amountSample() }}
+              </span>
+            }
+          </div>
+
+          <div class="columns-mapping-form__field">
+            <mat-form-field>
+              <mat-label>{{
+                'newColumnsMapping.descriptionColumn' | translate
+              }}</mat-label>
+              <mat-select formControlName="descriptionColumnIndex">
+                @for (header of csvHeaders(); track $index) {
+                  <mat-option [value]="$index">{{ header }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            @if (descriptionSample()) {
+              <span class="columns-mapping-form__sample-value">
+                {{ 'newColumnsMapping.sampleValueLabel' | translate }}:
+                {{ descriptionSample() }}
+              </span>
+            }
+          </div>
+        </div>
+</div>

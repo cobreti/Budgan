@@ -31,16 +31,14 @@
           </mat-select>
         </mat-form-field>
 
-        <mat-form-field class="form-control">
-          <mat-label>{{
-            'newAccount.columnsMappingPlaceholder' | translate
-          }}</mat-label>
-          <mat-select formControlName="columnsMappingId">
-            @for (mapping of columnsMappings(); track mapping.id) {
-              <mat-option [value]="mapping.id">{{ mapping.name }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
+        <section class="new-account__mapping">
+          <h3 class="new-account__mapping-title">
+            {{ 'newAccount.columnsMappingSection' | translate }}
+          </h3>
+          <app-columns-mapping-form
+            (validChange)="mappingValid.set($event)"
+          />
+        </section>
 
         <div class="new-account__actions">
           <button mat-button type="button" (click)="onCancel()">
@@ -50,7 +48,7 @@
             mat-raised-button
             color="primary"
             type="submit"
-            [disabled]="form.invalid"
+            [disabled]="form.invalid || !mappingValid() || saving()"
           >
             {{ 'newAccount.create' | translate }}
           </button>

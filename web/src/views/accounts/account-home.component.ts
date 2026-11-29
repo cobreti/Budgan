@@ -11,6 +11,7 @@ import { MatTab, MatTabGroup } from '@angular/material/tabs';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 import { ACCOUNT_SERVICE, AccountService } from '@services/account.service';
+import { COLUMNS_MAPPING_SERVICE, ColumnsMappingService } from '@services/columns-mapping.service';
 import { LOCALE_SERVICE, LocaleService } from '@services/locale.service';
 import { AccountModel } from '@models/accountModel';
 import { PageMenuComponent } from '@components/page-menu/page-menu.component';
@@ -48,6 +49,7 @@ export class AccountHomeComponent implements OnInit {
   private readonly _router = inject(Router);
   private readonly _locale = inject<LocaleService>(LOCALE_SERVICE);
   private readonly _accountService = inject<AccountService>(ACCOUNT_SERVICE);
+  private readonly _columnsMappingService = inject<ColumnsMappingService>(COLUMNS_MAPPING_SERVICE);
   private readonly _dialog = inject(MatDialog);
 
   readonly account: WritableSignal<AccountModel | undefined> = signal(undefined);
@@ -95,6 +97,7 @@ export class AccountHomeComponent implements OnInit {
     if (!confirmed) return;
 
     await this._accountService.delete(account.id);
+    await this._columnsMappingService.delete(account.columnsMappingId);
     await this._router.navigate([this._locale.currentLocale()]);
   }
 

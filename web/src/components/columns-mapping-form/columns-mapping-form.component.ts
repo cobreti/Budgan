@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, output, signal } from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -8,28 +8,21 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { Router } from '@angular/router';
 import { MatButton } from '@angular/material/button';
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
 import { MatSelect } from '@angular/material/select';
 import { MatOption } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
-import { LOCALE_SERVICE, LocaleService } from '@services/locale.service';
 import { AUTH_SERVICE } from '@services/auth.service';
 import { isServerBuild } from '@/utils/build-type';
 import { Role } from '@/types/role';
-import { COLUMNS_MAPPING_SERVICE, ColumnsMappingService } from '@services/columns-mapping.service';
+import { ColumnsMapping } from '@models/columnsMappingModel';
 import {
   CSV_CONTENT_EXTRACTOR_SERVICE,
   CsvContentExtractorService,
   CsvJsonRecord,
 } from '@services/csv-content-extractor.service';
-import { PageMenuComponent } from '@components/page-menu/page-menu.component';
-import { PageMenuButtonComponent } from '@components/page-menu/page-menu-button/page-menu-button.component';
-import { PageComponent } from '@components/page/page.component';
-import { PageBodyComponent } from '@components/page-body/page-body.component';
 import {
   DemoStatementPickerComponent,
   DemoStatementPickerData,
@@ -42,33 +35,25 @@ import {
 } from '@/utils/date';
 
 @Component({
-  selector: 'app-new-columns-mapping',
-  templateUrl: './new-columns-mapping.component.html',
-  styleUrl: './new-columns-mapping.component.scss',
+  selector: 'app-columns-mapping-form',
+  templateUrl: './columns-mapping-form.component.html',
+  styleUrl: './columns-mapping-form.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    PageComponent,
     ReactiveFormsModule,
     MatFormField,
     MatLabel,
     MatError,
-    MatInput,
     MatSelect,
     MatOption,
     MatButton,
     TranslatePipe,
-    PageMenuComponent,
-    PageBodyComponent,
-    PageMenuButtonComponent,
   ],
 })
-export class NewColumnsMappingComponent {
-  private readonly _columnsMappingService = inject<ColumnsMappingService>(COLUMNS_MAPPING_SERVICE);
+export class ColumnsMappingFormComponent {
   private readonly _csvExtractor = inject<CsvContentExtractorService>(
     CSV_CONTENT_EXTRACTOR_SERVICE,
   );
-  private readonly _router = inject(Router);
-  private readonly _locale = inject<LocaleService>(LOCALE_SERVICE);
   private readonly _dialog = inject(MatDialog);
   private readonly _authService = inject(AUTH_SERVICE);
 
@@ -89,7 +74,6 @@ export class NewColumnsMappingComponent {
   readonly dateFormatPresets = DATE_FORMAT_PRESETS;
 
   readonly form = new FormGroup({
-    name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     cardNumberColumnIndex: new FormControl<number | null>(null, [Validators.required]),
     dateInscriptionColumnIndex: new FormControl<number | null>(null, [Validators.required]),
     amountColumnIndex: new FormControl<number | null>(null, [
@@ -103,7 +87,10 @@ export class NewColumnsMappingComponent {
     }),
   });
 
+  readonly validChange = output<boolean>();
+
   constructor() {
+    this.form.statusChanges.subscribe(() => this.validChange.emit(this.form.valid));
     this.form.controls.dateFormat.valueChanges.subscribe(() => this.updateDateFormatPreview());
     this.form.controls.dateInscriptionColumnIndex.valueChanges.subscribe(() => {
       this.updateDateInscriptionSample();
@@ -236,10 +223,10 @@ export class NewColumnsMappingComponent {
     return formatIsoDate(date);
   }
 
-  async onCreate(): Promise<void> {
-    if (this.form.invalid) return;
+  /** Returns the mapping values (without id/name), or null when the form is invalid. */
+  getValue(): Omit<ColumnsMapping, 'id' | 'name'> | null {
+    if (this.form.invalid) return null;
     const {
-      name,
       cardNumberColumnIndex,
       dateInscriptionColumnIndex,
       amountColumnIndex,
@@ -247,8 +234,7 @@ export class NewColumnsMappingComponent {
       dateFormat,
     } = this.form.getRawValue();
     const headers = this.csvHeaders();
-    const result = await this._columnsMappingService.save({
-      name,
+    return {
       cardNumberColumnIndex: cardNumberColumnIndex!,
       cardNumberColumnText: headers[cardNumberColumnIndex!],
       dateInscriptionColumnIndex: dateInscriptionColumnIndex!,
@@ -258,15 +244,6 @@ export class NewColumnsMappingComponent {
       descriptionColumnIndex: descriptionColumnIndex!,
       descriptionColumnText: headers[descriptionColumnIndex!],
       dateFormat,
-    });
-    if (!result.success) {
-      this.form.controls.name.setErrors({ nameExists: true });
-      return;
-    }
-    await this._router.navigate([this._locale.currentLocale(), 'columns-mapping', result.value.id]);
-  }
-
-  onCancel(): void {
-    this._router.navigate([this._locale.currentLocale()]);
+    };
   }
 }

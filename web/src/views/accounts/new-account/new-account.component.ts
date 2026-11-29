@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatButton } from '@angular/material/button';
@@ -10,7 +10,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { LOCALE_SERVICE, LocaleService } from '@services/locale.service';
 import { ACCOUNT_SERVICE, AccountService } from '@services/account.service';
 import { COLUMNS_MAPPING_SERVICE, ColumnsMappingService } from '@services/columns-mapping.service';
-import { ColumnsMapping } from '@models/columnsMappingModel';
+import { ColumnsMappingFormComponent } from '@components/columns-mapping-form/columns-mapping-form.component';
+import { ID_GENERATOR_SERVICE, IdGeneratorService } from '@services/id-generator.service';
 import { AccountType } from '@models/accountModel';
 import { PageMenuComponent } from '@components/page-menu/page-menu.component';
 import { PageMenuButtonComponent } from '@components/page-menu/page-menu-button/page-menu-button.component';
@@ -22,7 +23,7 @@ import { PageBodyComponent } from '@components/page-body/page-body.component';
   templateUrl: './new-account.component.html',
   styleUrl: './new-account.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PageComponent, ReactiveFormsModule, MatFormField, MatLabel, MatError, MatInput, MatSelect, MatOption, MatButton, TranslatePipe, PageBodyComponent, PageMenuComponent, PageMenuButtonComponent],
+  imports: [PageComponent, ReactiveFormsModule, MatFormField, MatLabel, MatError, MatInput, MatSelect, MatOption, MatButton, TranslatePipe, PageBodyComponent, PageMenuComponent, PageMenuButtonComponent, ColumnsMappingFormComponent],
 })
 export class NewAccountComponent {
   private readonly _accountService = inject<AccountService>(ACCOUNT_SERVICE);
@@ -30,37 +31,48 @@ export class NewAccountComponent {
   private readonly _router = inject(Router);
   private readonly _locale = inject<LocaleService>(LOCALE_SERVICE);
 
-  readonly columnsMappings = signal<ColumnsMapping[]>([]);
+  private readonly _idGenerator = inject<IdGeneratorService>(ID_GENERATOR_SERVICE);
+  private readonly _mappingForm = viewChild.required(ColumnsMappingFormComponent);
+
+  readonly mappingValid = signal(false);
+  readonly saving = signal(false);
 
   protected readonly accountTypes: AccountType[] = ['debit', 'credit'];
 
   readonly form = new FormGroup({
     name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     accountType: new FormControl<AccountType>('debit', { nonNullable: true, validators: [Validators.required] }),
-    columnsMappingId: new FormControl<string | null>(null, [Validators.required]),
   });
-
-  constructor() {
-    this._loadMappings();
-  }
-
-  private async _loadMappings(): Promise<void> {
-    this.columnsMappings.set(await this._columnsMappingService.getList());
-  }
 
   accountTypeLabelKey(type: AccountType): string {
     return type === 'credit' ? 'newAccount.accountTypeCredit' : 'newAccount.accountTypeDebit';
   }
 
   async onCreate(): Promise<void> {
-    if (this.form.invalid) return;
-    const { name, columnsMappingId, accountType } = this.form.getRawValue();
-    const result = await this._accountService.create(name, columnsMappingId!, accountType);
-    if (!result.success) {
-      this.form.controls.name.setErrors({ nameExists: true });
-      return;
+    const mappingValues = this._mappingForm().getValue();
+    if (this.form.invalid || !mappingValues || this.saving()) return;
+    const { name, accountType } = this.form.getRawValue();
+    this.saving.set(true);
+    try {
+      // The mapping is owned by the account: its name is a generated UUID.
+      const mapping = await this._columnsMappingService.save({
+        ...mappingValues,
+        name: this._idGenerator.generateId(),
+      });
+      if (!mapping.success) {
+        this.form.setErrors({ mappingSaveFailed: true });
+        return;
+      }
+      const result = await this._accountService.create(name, mapping.value.id!, accountType);
+      if (!result.success) {
+        await this._columnsMappingService.delete(mapping.value.id!);
+        this.form.controls.name.setErrors({ nameExists: true });
+        return;
+      }
+      await this._router.navigate([this._locale.currentLocale()]);
+    } finally {
+      this.saving.set(false);
     }
-    await this._router.navigate([this._locale.currentLocale()]);
   }
 
   onCancel(): void {

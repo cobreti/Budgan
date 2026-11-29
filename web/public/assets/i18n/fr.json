@@ -40,10 +40,6 @@
   "journalList": {
     "empty": "Aucun journal pour l'instant."
   },
-  "columnsMappingList": {
-    "empty": "Aucun mappage de colonnes pour l'instant.",
-    "newColumnsMapping": "Nouveau mappage de colonnes"
-  },
   "accountList": {
     "empty": "Aucun compte pour l'instant.",
     "newAccount": "Nouveau compte",
@@ -63,20 +59,7 @@
   },
   "home": {
     "journals": "Journaux",
-    "columnsMapping": "Mappage de colonnes",
     "accounts": "Comptes"
-  },
-  "columnsMapping": {
-    "title": "Détails du mappage de colonnes",
-    "loading": "Chargement...",
-    "delete": "Supprimer",
-    "cardNumberColumn": "Colonne numéro de carte",
-    "dateInscriptionColumn": "Colonne date d'inscription",
-    "amountColumn": "Colonne montant",
-    "descriptionColumn": "Colonne description",
-    "dateGroupLabel": "Date",
-    "dateFormat": "Format de date",
-    "back": "Retour"
   },
   "header": {
     "switchToDark": "Passer au thème sombre",
@@ -207,11 +190,11 @@
     "accountTypePlaceholder": "Type de compte",
     "accountTypeDebit": "Débit",
     "accountTypeCredit": "Crédit",
-    "columnsMappingPlaceholder": "Mappage de colonnes",
     "create": "Créer",
     "cancel": "Annuler",
     "back": "Retour",
-    "nameExists": "Un compte avec ce nom existe déjà."
+    "nameExists": "Un compte avec ce nom existe déjà.",
+    "columnsMappingSection": "Mappage des colonnes"
   },
   "transactionsTab": {
     "all": "Toutes",
@@ -256,8 +239,6 @@
     "nextPage": "Page suivante"
   },
   "newColumnsMapping": {
-    "title": "Nouveau mappage de colonnes",
-    "namePlaceholder": "Nom du mappage",
     "cardNumberColumn": "Colonne numéro de carte",
     "dateInscriptionColumn": "Colonne date d'inscription",
     "amountColumn": "Colonne montant",
@@ -269,10 +250,6 @@
     "dateFormatMismatch": "Ce format ne correspond pas à la valeur d'exemple.",
     "sampleValueLabel": "Exemple",
     "amountColumnNotNumeric": "La valeur d'exemple de cette colonne n'est pas numérique.",
-    "create": "Créer",
-    "cancel": "Annuler",
-    "back": "Retour",
-    "nameExists": "Un mappage de colonnes avec ce nom existe déjà.",
     "chooseFile": "Choisir un fichier CSV",
     "loadDemo": "Charger un relevé d'exemple",
     "noFileChosen": "Aucun fichier sélectionné",
