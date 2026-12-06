@@ -26,6 +26,15 @@
     align-self: flex-end;
   }
 
+  &__mapping {
+    width: 100%;
+    margin-bottom: 2.5rem;
+  }
+
+  &__mapping-title {
+    margin: 1rem 0 0.5rem;
+  }
+
   .form-control {
     width: 100%;
   }

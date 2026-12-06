@@ -23,30 +23,14 @@ in a location of your choosing when saving a file.
 
 It all starts from you saving your bank statements locally in CSV format.
 
-#### Setting a column mapping
+#### Creating an account and its column mapping
 
-You then can create a mapping (tell the application which column is what) in the file.
-The application let you use your statement csv file to help you select the columns.
+When creating an account, you also define the column mapping (tell the application which column is what) that
+this account will use when importing statements. The mapping section is part of the new account page.
+The application lets you use your statement csv file (or a demo statement) to help you select the columns.
 
 This is required because each bank have a different csv format. It's also possible within
 the same bank to have different format for account and credit cards.
-
-![](./Images/home-new-column-mapping.png)
-
-![](./Images/new-column-mapping.png)
-
-The new mapping will appear on the home page in the card named "Columns mapping".
-
-![](./Images/home-column-mapping.png)
-
-You can view the mapping by selecting it.
-The number in parentheses indicates the column index in the CSV file.
-
-![](./Images/column-mapping-detail.png)
-
-#### Creating an account
-
-When creating an account, you need to provide the column mapping this account will use when importing statements.
 
 ![](./Images/new-account.png)
 

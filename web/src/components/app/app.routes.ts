@@ -5,8 +5,6 @@ import { defaultLocaleGuard, localeGuard } from './locale.guard';
 import { authGuard } from './auth.guard';
 import { JournalDetailsComponent } from '@views/journals/journal-details/journal-details.component';
 import { HomeComponent } from '@views/Home/home.component';
-import { ColumnsMappingDetailsComponent } from '@views/columns-mapping/columns-mapping-details/columns-mapping-details.component';
-import { NewColumnsMappingComponent } from '@views/columns-mapping/new-columns-mapping/new-columns-mapping.component';
 import { NewAccountComponent } from '@views/accounts/new-account/new-account.component';
 import { AccountHomeComponent } from '@views/accounts/account-home.component';
 import { ImportFileComponent } from '@views/accounts/import-file/import-file.component';
@@ -32,11 +30,6 @@ export const routes: Routes = [
       { path: 'journals', component: JournalsComponent },
       { path: 'journal/new', component: NewJournalComponent },
       { path: 'journal/:journalId', component: JournalDetailsComponent },
-      { path: 'columns-mapping/new', component: NewColumnsMappingComponent },
-      {
-        path: 'columns-mapping/:columnsMappingId',
-        component: ColumnsMappingDetailsComponent,
-      },
       { path: 'account/new', component: NewAccountComponent },
       { path: 'account/:accountId', component: AccountHomeComponent },
       {

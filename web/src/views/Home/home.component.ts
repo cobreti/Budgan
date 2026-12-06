@@ -7,7 +7,6 @@ import { LOCALE_SERVICE, LocaleService } from '@services/locale.service';
 import { PageComponent } from '@components/page/page.component';
 import { MatCard } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
-import { ColumnsMappingListComponent } from '@components/columns-mapping-list/columns-mapping-list.component';
 import { AccountListComponent } from '@components/account-list/account-list.component';
 import {
   ConfirmDialogComponent,
@@ -26,7 +25,6 @@ import { PageBodyComponent } from '@components/page-body/page-body.component';
     PageMenuButtonComponent,
     TranslatePipe,
     PageComponent,
-    ColumnsMappingListComponent,
     AccountListComponent,
     MatCard,
   ],
@@ -37,15 +35,10 @@ export class HomeComponent {
   private readonly _dialog = inject(MatDialog);
   private readonly _indexdb = inject(IndexdbService);
 
-  private readonly _columnsMappingList = viewChild.required(
-    ColumnsMappingListComponent,
-  );
   private readonly _accountList = viewChild.required(AccountListComponent);
 
   readonly hasData = computed(
-    () =>
-      this._accountList().accounts().length > 0 ||
-      this._columnsMappingList().mappings().length > 0,
+    () => this._accountList().accounts().length > 0,
   );
 
   async onSave(): Promise<void> {
@@ -77,9 +70,6 @@ export class HomeComponent {
     }
 
     await this._indexdb.clearAll();
-    await Promise.all([
-      this._columnsMappingList().refresh(),
-      this._accountList().refresh(),
-    ]);
+    await this._accountList().refresh();
   }
 }

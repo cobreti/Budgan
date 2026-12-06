@@ -40,10 +40,6 @@
   "journalList": {
     "empty": "No journals yet."
   },
-  "columnsMappingList": {
-    "empty": "No column mappings yet.",
-    "newColumnsMapping": "New Columns Mapping"
-  },
   "accountList": {
     "empty": "No accounts yet.",
     "newAccount": "New Account",
@@ -63,20 +59,7 @@
   },
   "home": {
     "journals": "Journals",
-    "columnsMapping": "Columns Mapping",
     "accounts": "Accounts"
-  },
-  "columnsMapping": {
-    "title": "Columns Mapping Details",
-    "loading": "Loading...",
-    "delete": "Delete",
-    "cardNumberColumn": "Card Number Column",
-    "dateInscriptionColumn": "Date Inscription Column",
-    "amountColumn": "Amount Column",
-    "descriptionColumn": "Description Column",
-    "dateGroupLabel": "Date",
-    "dateFormat": "Date Format",
-    "back": "Back"
   },
   "header": {
     "switchToDark": "Switch to dark theme",
@@ -207,11 +190,11 @@
     "accountTypePlaceholder": "Account type",
     "accountTypeDebit": "Debit",
     "accountTypeCredit": "Credit",
-    "columnsMappingPlaceholder": "Columns mapping",
     "create": "Create",
     "cancel": "Cancel",
     "back": "Back",
-    "nameExists": "An account with this name already exists."
+    "nameExists": "An account with this name already exists.",
+    "columnsMappingSection": "Columns mapping"
   },
   "transactionsTab": {
     "all": "All",
@@ -242,7 +225,6 @@
     "empty": "No transactions.",
     "accountName": "Account Name"
   },
-
   "transactionTable": {
     "cardNumber": "Card Number",
     "dateInscription": "Date",
@@ -257,8 +239,6 @@
     "nextPage": "Next page"
   },
   "newColumnsMapping": {
-    "title": "New Columns Mapping",
-    "namePlaceholder": "Mapping name",
     "cardNumberColumn": "Card number column",
     "dateInscriptionColumn": "Date inscription column",
     "amountColumn": "Amount column",
@@ -270,10 +250,6 @@
     "dateFormatMismatch": "This format does not match the example value.",
     "sampleValueLabel": "Example",
     "amountColumnNotNumeric": "The example value for this column isn't numeric.",
-    "create": "Create",
-    "cancel": "Cancel",
-    "back": "Back",
-    "nameExists": "A column mapping with this name already exists.",
     "chooseFile": "Choose CSV file",
     "loadDemo": "Load demo statement",
     "noFileChosen": "No file chosen",
