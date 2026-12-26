@@ -20,3 +20,5 @@ Test result should be in a subfolder under test--results named after the test pl
 All added or created data within the application should be cleaned when the test execution terminates unless stated otherwise by the user at the beginning of the test plan execution.
 
 Test execution should be performed as a black box without looking at the code or implementation details of the application. The test execution should be based solely on the requirements and specifications provided in the test plan.
+
+Add a table at the beginning of the document listing all tests performed, their expected results, actual results, and status (pass/fail). Link each test in the table to the corresponding section in the document that contains detailed information about that test.
