@@ -3,7 +3,7 @@ name: execute-test-plan
 description: A skill that executes a test plan for a given section of a software project.
 ---
 
-Execute the test indicated test plan. Build a markdown document that contains the results of the test plan execution. The document should be located under the test-results folder.
+Execute the indicated test plan without looking at the project code. Build a markdown document that contains the results of the test plan execution. The document should be located under the test-results folder.
 
 Include detailed information about what was tested, the expected results, the actual results, and any discrepancies or issues encountered during testing.
 
