@@ -95,3 +95,46 @@ You can also load a previous saved file using the "Load All" button.
 At any time you can erase all data from the browser by using the "Clear All" button.
 
 ![](./Images/home-page-buttons.png)
+
+## Integrated testing in the browser (MCP)
+
+[Claude Code](https://claude.com/claude-code) can test the PWA in a real browser through [Agent360 Browser MCP](https://browsermcp.dev) (`@agent360/browser-mcp`). It follows a written test plan as a black box, without looking at the application code, and reports the results with screenshots.
+
+### Setup
+
+1. Install Node.js and Claude Code.
+2. Install [Chrome Canary](https://www.google.com/chrome/canary/) and keep it as an isolated test browser, with no account signed in.
+3. In Chrome Canary, install the [Agent360 Browser MCP extension](https://chromewebstore.google.com/detail/agent360-browser-mcp/jdehgalffmffhfhmmhaokfbfnafnmgcl).
+4. From the repository folder, register the MCP server:
+
+   ```bash
+   claude mcp add canary -- npx @agent360/browser-mcp@latest
+   ```
+
+5. Restart Claude Code, then ask it to open a page and take a screenshot to check the connection.
+
+The server is named `canary` because it is used with Chrome Canary, to make sure testing stays in an isolated browser with no account. Keep that name: the [test execution agent](.claude/agents/execute-test-plan.md) only uses the `canary` server.
+
+### Running tests
+
+Start the application:
+
+```bash
+cd web
+npm run serve:pwa
+```
+
+It is served at http://localhost:4230/en. Then, in Claude Code:
+
+| Command | What it does |
+|---|---|
+| `/build-test-plan <feature>` | Writes a test plan to `test-plans/`, and any files it needs to `test-data/<plan-name>/`. |
+| `/execute-test-plan <plan-name>` | Runs a plan in a separate agent with its own context. |
+
+The report and its screenshots are written to `test-results/<plan-name>-<YYYYMMDD-HHMMSS>/`, and `results.md` opens in VS Code (macOS). Data created during the test is removed afterwards, unless you ask to keep it.
+
+### Things to know
+
+- A plan may require a fresh profile or cleared site data. The agent never clears site data itself, so do it in Chrome Canary before the run if needed. This deletes the accounts stored there.
+- Run one plan at a time, since runs share the application's data.
+- `test-data/` and `test-results/` are ignored by git, so they stay on your machine.
