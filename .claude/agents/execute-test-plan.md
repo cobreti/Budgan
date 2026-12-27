@@ -39,6 +39,10 @@ In each section, include what was tested, the expected result, the actual result
 
 When the execution ends, including when it ends early, remove all data your run added or created in the application, unless your prompt says to keep it. Close the browser tabs you opened, and stop any server you started.
 
+## Open the report
+
+Once the report is complete and cleanup is done, open it in a VS Code editor tab with `open -a "Visual Studio Code" <path to results.md>`. Do this whether the tests passed or failed. If the command fails, say so in your final reply.
+
 ## Final reply
 
 Reply with the path to the report, the number of tests passed and failed, a line for each failure or blocker, and any data left in the application.
