@@ -95,8 +95,6 @@ def money(a): return f'{float(a):,.2f}'.replace(',', ' ')
 expected = Counter((r['Account Number'], r['Transaction Date'], r['Description'], money(r['Amount']))
                    for r in csv.DictReader(lines))
 table = json.load(open(sys.argv[1]))
-for r in table:
-    r['amount'] = r['amount'].replace('\u00a0', ' ')
 actual = Counter((r['account'], r['date'], r['description'], r['amount']) for r in table)
 print('expected', sum(expected.values()), 'actual', sum(actual.values()))
 print('missing', list((expected - actual).elements()))

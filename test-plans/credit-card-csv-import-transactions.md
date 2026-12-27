@@ -94,12 +94,12 @@ lines = open('test-data/credit-card-csv-import-transactions/statement-jun-sep-20
 def money(a): return f'{-float(a):,.2f}'.replace(',', ' ')
 expected = Counter((r['Card No'], f"{r['Transaction Date'][:4]}-{r['Transaction Date'][4:6]}-{r['Transaction Date'][6:]}",
                     r['Description'], money(r['Transaction Amount'])) for r in csv.DictReader(lines))
-actual = Counter((r['card'], r['date'], r['description'], r['amount']) for r in json.load(open(sys.argv[1])))
+table = json.load(open(sys.argv[1]))
+actual = Counter((r['card'], r['date'], r['description'], r['amount']) for r in table)
 print('expected', sum(expected.values()), 'actual', sum(actual.values()))
 print('missing', list((expected - actual).elements()))
 print('extra', list((actual - expected).elements()))
 red, green = {'rgb(239, 68, 68)'}, {'rgb(16, 185, 129)', 'rgb(34, 197, 94)'}
-table = json.load(open(sys.argv[1]))
 expenses = [r for r in table if r['amount'].startswith('-')]
 income = [r for r in table if not r['amount'].startswith('-')]
 print('expenses', len(expenses), 'not red', [r for r in expenses if r['color'] not in red])
