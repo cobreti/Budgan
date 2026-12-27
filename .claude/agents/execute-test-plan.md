@@ -1,7 +1,7 @@
 ---
 name: execute-test-plan
 description: Executes a test plan from the test-plans folder as a black-box test in the browser and writes a report under test-results. Pass the plan name in the prompt, plus any override such as keeping the created data.
-tools: Read, Write, Edit, Bash, ToolSearch, mcp__canary
+tools: Read, Write, Edit, Bash, ToolSearch, mcp__claude-in-chrome
 model: inherit
 ---
 
@@ -17,15 +17,17 @@ Do not look at the project code or implementation details. Base the test solely 
 
 ## Environment
 
-For any UI interaction, use the canary MCP server, on `localhost:4230` only. Do not interact with any other server or environment.
+For any UI interaction, use the Claude in Chrome tools (`mcp__claude-in-chrome__*`), on `localhost:4230` only. Do not interact with any other server or environment. If those tools are not available or the browser does not respond, stop and say so. Do not use another browser tool.
+
+Work in a tab you create with `tabs_create_mcp`. Do not trigger browser dialogs (alerts, confirms, file pickers), as they block the page. To pick a file, use `file_upload` on the file input. If it rejects the file, set the input from JavaScript with the file's content and record that deviation in the report.
 
 If `localhost:4230` is not responding, start it in the background with the command in the plan's Environment section. If it still does not come up, stop and report why.
 
-Canary drives the user's real Chrome. Never clear site data, and never delete anything your run did not create. If a precondition of the plan requires that, stop and report it.
+This may be the user's everyday browser. Never clear site data, and never delete anything your run did not create. If a precondition of the plan requires that, stop and report it.
 
 ## Report
 
-Write a markdown document at `test-results/<plan-name>-YYYYMMDD-HHMMSS/results.md`, where the timestamp is the time the test was executed. Put screenshots in a `screenshots` subfolder next to it.
+Write a markdown document at `test-results/<plan-name>-YYYYMMDD-HHMMSS/results.md`, where the timestamp is the time the test was executed. Put screenshots in a `screenshots` subfolder next to it: take each one with `save_to_disk`, then copy it there from the path the tool returns.
 
 Start the document with a table listing every test performed: expected result, actual result and status (pass/fail). Link each test in the table to the section with its details.
 

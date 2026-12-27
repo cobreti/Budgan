@@ -98,22 +98,16 @@ At any time you can erase all data from the browser by using the "Clear All" but
 
 ## Integrated testing in the browser (MCP)
 
-[Claude Code](https://claude.com/claude-code) can test the PWA in a real browser through [Agent360 Browser MCP](https://browsermcp.dev) (`@agent360/browser-mcp`). It follows a written test plan as a black box, without looking at the application code, and reports the results with screenshots.
+[Claude Code](https://claude.com/claude-code) can test the PWA in a real browser through [Claude in Chrome](https://code.claude.com/docs/en/chrome). It follows a written test plan as a black box, without looking at the application code, and reports the results with screenshots.
 
 ### Setup
 
-1. Install Node.js and Claude Code.
-2. Install [Chrome Canary](https://www.google.com/chrome/canary/) and keep it as an isolated test browser, with no account signed in.
-3. In Chrome Canary, install the [Agent360 Browser MCP extension](https://chromewebstore.google.com/detail/agent360-browser-mcp/jdehgalffmffhfhmmhaokfbfnafnmgcl).
-4. From the repository folder, register the MCP server:
-
-   ```bash
-   claude mcp add canary -- npx @agent360/browser-mcp@latest
-   ```
-
-5. Restart Claude Code, then ask it to open a page and take a screenshot to check the connection.
-
-The server is named `canary` because it is used with Chrome Canary, to make sure testing stays in an isolated browser with no account. Keep that name: the [test execution agent](.claude/agents/execute-test-plan.md) only uses the `canary` server.
+1. Install Node.js and Claude Code, and sign in with `/login` using a paid Claude plan (an API key does not work).
+2. In a Chromium browser such as Chrome, install the Claude in Chrome extension from the Chrome Web Store and sign in with the same account. A browser profile kept only for testing keeps your own data out of reach.
+3. Connect Claude Code to the browser:
+   - VS Code: type `@browser` in your message, or use `/chrome` to enable it by default.
+   - Terminal: start with `claude --chrome`, or use `/chrome`.
+4. Ask it to open a new tab to check the connection.
 
 ### Running tests
 
@@ -135,6 +129,6 @@ The report and its screenshots are written to `test-results/<plan-name>-<YYYYMMD
 
 ### Things to know
 
-- A plan may require a fresh profile or cleared site data. The agent never clears site data itself, so do it in Chrome Canary before the run if needed. This deletes the accounts stored there.
+- A plan may require a fresh profile or cleared site data. The agent never clears site data itself, so do it in the test browser before the run if needed. This deletes the accounts stored there.
 - Run one plan at a time, since runs share the application's data.
 - `test-data/` and `test-results/` are ignored by git, so they stay on your machine.
