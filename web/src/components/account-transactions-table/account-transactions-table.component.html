@@ -61,7 +61,7 @@
         [class.transaction-table__amount--positive]="isPositiveAmount(row)"
         [class.transaction-table__amount--negative]="isNegativeAmount(row)"
       >
-        <span class="transaction-table__value">{{ formatAmount(row.amount) }}</span>
+        <app-amount [value]="row.amount" />
       </td>
     </ng-container>
 
@@ -70,7 +70,7 @@
         {{ 'transactionTable.balance' | translate }}
       </th>
       <td mat-cell *matCellDef="let row" class="transaction-table__balance">
-        <span class="transaction-table__value">{{ formatBalance(row.balance) }}</span>
+        <app-amount [value]="row.balance" />
       </td>
     </ng-container>
 

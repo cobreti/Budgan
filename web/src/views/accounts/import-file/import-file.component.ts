@@ -31,6 +31,7 @@ import {
 } from '@components/demo-statement-picker/demo-statement-picker.component';
 import { ACCOUNT_SERVICE, AccountService } from '@/services/account.service';
 import { AccountModel } from '@/Models/accountModel';
+import { AmountComponent } from '@components/amount/amount.component';
 
 interface FileImportStatus {
   file: File;
@@ -53,6 +54,7 @@ interface FileImportStatus {
     PageBodyComponent,
     PageMenuComponent,
     PageMenuButtonComponent,
+    AmountComponent,
   ],
 })
 export class ImportFileComponent implements OnInit {

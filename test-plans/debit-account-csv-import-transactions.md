@@ -28,7 +28,7 @@ Every transaction in a debit account CSV statement is imported into a debit acco
 - The account is of type **Debit**. Each displayed amount is the CSV amount, **with the same sign**.
 - **Expenses** (negative amounts, 103 rows) show in **red**: `rgb(239, 68, 68)`.
 - **Income** (positive amounts, 17 rows) shows in **green**: `rgb(16, 185, 129)` in the light theme, `rgb(34, 197, 94)` in the dark theme.
-- Amounts show 2 decimals. The thousands separator is a space, which may be a non-breaking space (U+00A0).
+- Amounts show 2 decimals. The thousands separator is a space.
 - Dates show as `YYYY-MM-DD`, as in the file.
 - The account number appears in the **Card Number** column.
 
@@ -141,9 +141,9 @@ Click the **Description** column header to sort, then find each series below (us
 
 | Description | # | Avg. Amount | Period (days) | First occurrence | Last occurrence |
 |---|---|---|---|---|---|
-| `PAYROLL DEPOSIT NORTHWIND LOGISTICS` | 9 | 2,145.80 | 14 | 2026-06-05 | 2026-09-25 |
+| `PAYROLL DEPOSIT NORTHWIND LOGISTICS` | 9 | 2 145.80 | 14 | 2026-06-05 | 2026-09-25 |
 | `FAMILY BENEFIT DEPOSIT` | 4 | 512.75 | 31 | 2026-06-20 | 2026-09-20 |
-| `MORTGAGE PAYMENT MAPLE CREDIT UNION` | 4 | -1,685.40 | 31 | 2026-06-01 | 2026-09-01 |
+| `MORTGAGE PAYMENT MAPLE CREDIT UNION` | 4 | -1 685.40 | 31 | 2026-06-01 | 2026-09-01 |
 | `FIBERLINK INTERNET BILL PAYMENT` | 4 | -79.95 | 31 | 2026-06-05 | 2026-09-05 |
 | `HYDRO ELECTRIC BILL PAYMENT` | 4 | -112.30 | 31 | 2026-06-08 | 2026-09-08 |
 | `NORTHCELL MOBILE BILL PAYMENT` | 4 | -62.10 | 31 | 2026-06-09 | 2026-09-09 |
@@ -151,7 +151,7 @@ Click the **Description** column header to sort, then find each series below (us
 | `SHIELDLINE INSURANCE PREMIUM` | 4 | -118.40 | 31 | 2026-06-15 | 2026-09-15 |
 | `AUTO LOAN PAYMENT` | 4 | -389.25 | 31 | 2026-06-27 | 2026-09-27 |
 
-**Expected:** all 9 series are offered with these values (this page separates thousands with a comma), and the app returns to the account page.
+**Expected:** all 9 series are offered with these values, and the app returns to the account page.
 
 `STREAMBOX  * MONTREAL QC` is one series: the app replaces the monthly code with `*`.
 
@@ -195,13 +195,26 @@ On the same view, run:
 
 **Expected:** after clicking **Import**, "This file has already been imported to this account."; still 5 pages and 120 transactions.
 
-### 11. Clean up
+**Then import a renamed copy**, so that every row is a duplicate:
+
+1. Copy the test data file to `statement-jun-sep-2026-copy.csv` in a folder outside the repository.
+2. Click **Import File**, choose the copy, then click **Import**.
+
+**Expected:** 120 rows are listed as skipped duplicates. Their amounts show 2 decimals and a space as thousands separator, never a comma (for example `2 145.80` and `-1 685.40`). Back on the **Transactions** tab, there are still 5 pages and 120 transactions.
+
+### 11. Check the totals on the Graphs tab
+1. Open the **Graphs** tab and keep the default month range, June to September 2026.
+2. Read the totals under the pie chart.
+
+**Expected:** total income `22 060.33`, total expenses `14 815.40`, balance `7 244.93`.
+
+### 12. Clean up
 Once the results are recorded and reviewed, open `Debit Account Import Test`, click **Delete** and confirm.
 
 **Expected:** the home page no longer lists the account. Other accounts are untouched.
 
 ## Pass criteria
-All expected results of steps 1 to 11 are met. Any missing, extra or altered row, in either list, is a failure. So is an expense not shown in red or income not shown in green.
+All expected results of steps 1 to 12 are met. Any missing, extra or altered row, in either list, is a failure. So is an expense not shown in red or income not shown in green.
 
 ## Not covered
-Server build, Credit accounts, balance snapshots, other date formats and delimiters, several files at once, and the graphs.
+Server build, Credit accounts, balance snapshots, other date formats and delimiters, several files at once, and the graphs apart from the pie chart totals.

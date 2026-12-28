@@ -97,6 +97,7 @@ export class MyFeatureServiceImpl implements MyFeatureService {
 | Token | Impl |
 |---|---|
 | `ID_GENERATOR_SERVICE` | `IdGeneratorServiceImpl` |
+| `AMOUNT_FORMAT_SERVICE` | `AmountFormatServiceImpl` |
 | `LOCALE_SERVICE` | `LocaleServiceImpl` |
 | `THEME_SERVICE` | `ThemeServiceImpl` |
 | `JOURNAL_SERVICE` | `JournalServiceImpl` |

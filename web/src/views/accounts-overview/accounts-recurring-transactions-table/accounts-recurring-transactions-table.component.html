@@ -81,7 +81,7 @@
         class="transaction-table__amount"
         [class.transaction-table__amount--positive]="isPositiveAmount(row)"
         [class.transaction-table__amount--negative]="isNegativeAmount(row)">
-        <span class="transaction-table__value">{{ formatAmount(row.averageAmount) }}</span>
+        <app-amount [value]="row.averageAmount" />
       </td>
     </ng-container>
 

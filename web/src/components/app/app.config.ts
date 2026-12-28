@@ -9,6 +9,7 @@ import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 import { routes } from './app.routes';
 import { ID_GENERATOR_SERVICE, IdGeneratorServiceImpl } from '@services/id-generator.service';
+import { AMOUNT_FORMAT_SERVICE, AmountFormatServiceImpl } from '@services/amount-format.service';
 import { LOCALE_SERVICE, LocaleServiceImpl } from '@services/locale.service';
 import { JOURNAL_SERVICE, JournalServiceImpl } from '@services/journal.service';
 import { CSV_CONTENT_EXTRACTOR_SERVICE, CsvContentExtractorServiceImpl } from '@services/csv-content-extractor.service';
@@ -43,6 +44,7 @@ export const appConfig: ApplicationConfig = {
       suffix: '.json',
     }),
     { provide: ID_GENERATOR_SERVICE, useClass: IdGeneratorServiceImpl },
+    { provide: AMOUNT_FORMAT_SERVICE, useClass: AmountFormatServiceImpl },
     { provide: LOCALE_SERVICE, useClass: LocaleServiceImpl },
     { provide: JOURNAL_SERVICE, useClass: JournalServiceImpl },
     ColumnsMappingServiceProvider,

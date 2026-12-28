@@ -14,6 +14,7 @@ import { PageMenuComponent } from '@components/page-menu/page-menu.component';
 import { PageMenuButtonComponent } from '@components/page-menu/page-menu-button/page-menu-button.component';
 import { PageComponent } from '@components/page/page.component';
 import { PageBodyComponent } from '@components/page-body/page-body.component';
+import { AmountComponent } from '@components/amount/amount.component';
 
 @Component({
   selector: 'app-analyze-account',
@@ -32,6 +33,7 @@ import { PageBodyComponent } from '@components/page-body/page-body.component';
     MatIcon,
     MatProgressSpinner,
     MatTableModule,
+    AmountComponent,
   ],
 })
 export class AnalyzeAccountComponent {

@@ -138,16 +138,16 @@ In the table, sort by **Description** and find each series below.
 
 | Description | # | Avg. Amount | Period (days) | First occurrence | Last occurrence |
 |---|---|---|---|---|---|
-| `MAPLEVIEW APARTMENTS RENT` | 4 | -1,450.00 | 31 | 2026-06-01 | 2026-09-01 |
+| `MAPLEVIEW APARTMENTS RENT` | 4 | -1 450.00 | 31 | 2026-06-01 | 2026-09-01 |
 | `FIBERLINK INTERNET MONTREAL QC` | 4 | -79.95 | 31 | 2026-06-05 | 2026-09-05 |
 | `NORTHCELL MOBILE BILL` | 4 | -62.10 | 31 | 2026-06-09 | 2026-09-09 |
 | `IRONWORKS FITNESS LAVAL QC` | 4 | -34.50 | 31 | 2026-06-12 | 2026-09-12 |
 | `STREAMBOX  * MONTREAL QC` | 4 | -16.99 | 31 | 2026-06-15 | 2026-09-15 |
 | `SHIELDLINE INSURANCE PREMIUM` | 4 | -118.40 | 31 | 2026-06-20 | 2026-09-20 |
-| `PAYMENT RECEIVED - THANK YOU` | 4 | 2,300.00 | 31 | 2026-06-25 | 2026-09-25 |
+| `PAYMENT RECEIVED - THANK YOU` | 4 | 2 300.00 | 31 | 2026-06-25 | 2026-09-25 |
 | `CARD REWARDS CASHBACK CREDIT` | 4 | 25.00 | 31 | 2026-06-28 | 2026-09-28 |
 
-**Expected:** all 8 series are offered with these values (this page separates thousands with a comma), and the app returns to the account page.
+**Expected:** all 8 series are offered with these values, and the app returns to the account page.
 
 `STREAMBOX  * MONTREAL QC` is one series: the app replaces the monthly code with `*`.
 
@@ -189,8 +189,21 @@ Repeat step 2, then return to the **Transactions** tab with **All** selected.
 
 **Expected:** "This file has already been imported to this account."; still 5 pages and 120 transactions.
 
+**Then import a renamed copy**, so that every row is a duplicate:
+
+1. Copy the test data file to `statement-jun-sep-2026-copy.csv` in a folder outside the repository.
+2. Click **Import File**, choose the copy, then click **Import**.
+
+**Expected:** 120 rows are listed as skipped duplicates. Their amounts show 2 decimals and a space as thousands separator, never a comma (for example `2 300.00` and `-1 450.00`). Back on the **Transactions** tab, there are still 5 pages and 120 transactions.
+
+### 11. Check the totals on the Graphs tab
+1. Open the **Graphs** tab and keep the default month range, June to September 2026.
+2. Read the totals under the pie chart.
+
+**Expected:** total income `9 300.00`, total expenses `17 035.46`, balance `-7 735.46`.
+
 ## Pass criteria
-All expected results of steps 1 to 10 are met. Any missing, extra or altered row, in either list, is a failure. So is an expense not shown in red or income not shown in green.
+All expected results of steps 1 to 11 are met. Any missing, extra or altered row, in either list, is a failure. So is an expense not shown in red or income not shown in green.
 
 ## Not covered
-Server build, Debit accounts, other date formats and delimiters, several files at once, and the graphs.
+Server build, Debit accounts, other date formats and delimiters, several files at once, and the graphs apart from the pie chart totals.

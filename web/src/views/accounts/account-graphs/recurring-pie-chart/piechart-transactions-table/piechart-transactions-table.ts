@@ -17,6 +17,7 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
+import { AmountComponent } from '@components/amount/amount.component';
 
 export type AccountTransactionsViewModel = {
   account: string;
@@ -36,6 +37,7 @@ export type AccountTransactionsViewModel = {
     CommonModule,
     MatIconButton,
     MatIcon,
+    AmountComponent,
   ],
 })
 export class PiechartTransactionsTableComponent implements OnInit {

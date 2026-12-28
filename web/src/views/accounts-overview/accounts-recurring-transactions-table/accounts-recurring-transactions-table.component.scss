@@ -28,10 +28,6 @@
     font-size: 0.875em;
   }
 
-  &__value {
-    white-space: nowrap;
-  }
-
   &__amount {
     &--positive {
       color: var(--color-success, inherit);
