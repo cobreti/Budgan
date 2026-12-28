@@ -95,3 +95,40 @@ You can also load a previous saved file using the "Load All" button.
 At any time you can erase all data from the browser by using the "Clear All" button.
 
 ![](./Images/home-page-buttons.png)
+
+## Integrated testing in the browser (MCP)
+
+[Claude Code](https://claude.com/claude-code) can test the PWA in a real browser through [Claude in Chrome](https://code.claude.com/docs/en/chrome). It follows a written test plan as a black box, without looking at the application code, and reports the results with screenshots.
+
+### Setup
+
+1. Install Node.js and Claude Code, and sign in with `/login` using a paid Claude plan (an API key does not work).
+2. In a Chromium browser such as Chrome, install the Claude in Chrome extension from the Chrome Web Store and sign in with the same account. A browser profile kept only for testing keeps your own data out of reach.
+3. Connect Claude Code to the browser:
+   - VS Code: type `@browser` in your message, or use `/chrome` to enable it by default.
+   - Terminal: start with `claude --chrome`, or use `/chrome`.
+4. Ask it to open a new tab to check the connection.
+
+### Running tests
+
+Start the application:
+
+```bash
+cd web
+npm run serve:pwa
+```
+
+It is served at http://localhost:4230/en. Then, in Claude Code:
+
+| Command | What it does |
+|---|---|
+| `/build-test-plan <feature>` | Writes a test plan to `test-plans/`, and any files it needs to `test-data/<plan-name>/`. |
+| `/execute-test-plan <plan-name>` | Runs a plan in a separate agent with its own context. |
+
+The report and its screenshots are written to `test-results/<plan-name>-<YYYYMMDD-HHMMSS>/`, and `results.md` opens in VS Code (macOS). Data created during the test is removed afterwards, unless you ask to keep it.
+
+### Things to know
+
+- A plan may require a fresh profile or cleared site data. The agent never clears site data itself, so do it in the test browser before the run if needed. This deletes the accounts stored there.
+- Run one plan at a time, since runs share the application's data.
+- `test-data/` and `test-results/` are ignored by git, so they stay on your machine.

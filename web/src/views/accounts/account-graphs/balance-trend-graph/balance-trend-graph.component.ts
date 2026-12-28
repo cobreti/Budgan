@@ -24,6 +24,7 @@ import {
 } from '@models/accountTransactionModel';
 import { formatIsoDate, previousIsoDay } from '@/utils/date';
 import { monthBounds } from '@/utils/recurring-month';
+import { AMOUNT_FORMAT_SERVICE, AmountFormatService } from '@services/amount-format.service';
 
 type DataPoint = {
   date: string;
@@ -51,6 +52,7 @@ export class BalanceTrendGraphComponent {
     ACCOUNT_TRANSACTION_SERVICE,
   );
   private readonly _locale = inject<LocaleService>(LOCALE_SERVICE);
+  private readonly _amountFormat = inject<AmountFormatService>(AMOUNT_FORMAT_SERVICE);
   private readonly _translate = inject(TranslateService);
   private readonly _cdr = inject(ChangeDetectorRef);
   private readonly _theme = inject<ThemeService>(THEME_SERVICE);
@@ -152,13 +154,13 @@ export class BalanceTrendGraphComponent {
             } else if (point.description !== undefined) {
               lines.push(point.description);
               lines.push(
-                `${this._translate.instant('balanceTrendGraph.amount')}: ${this._formatAmount(point.amount ?? 0)}`,
+                `${this._translate.instant('balanceTrendGraph.amount')}: ${this._amountFormat.format(point.amount ?? 0)}`,
               );
             } else {
               lines.push(this._translate.instant('balanceTrendGraph.openingBalance'));
             }
             lines.push(
-              `${this._translate.instant('balanceTrendGraph.cumulatedBalance')}: ${this._formatAmount(point.balance)}`,
+              `${this._translate.instant('balanceTrendGraph.cumulatedBalance')}: ${this._amountFormat.format(point.balance)}`,
             );
             return lines;
           },
@@ -189,14 +191,6 @@ export class BalanceTrendGraphComponent {
     if (point.isSnapshot) return this._amber;
     if (point.amount === undefined || point.amount === 0) return palette.blue;
     return point.amount < 0 ? palette.red : palette.green;
-  }
-
-  private _formatAmount(amount: number): string {
-    const [intPart, decPart] = amount.toFixed(2).split('.');
-    const sign = intPart.startsWith('-') ? '-' : '';
-    const intAbs = sign ? intPart.slice(1) : intPart;
-    const grouped = intAbs.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    return `${sign}${grouped}.${decPart}`;
   }
 
   // Points' dates come from either dashed ("YYYY-MM-DD", normal transactions)

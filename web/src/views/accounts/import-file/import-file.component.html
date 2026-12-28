@@ -84,7 +84,7 @@
                             {{ dup.dateInscriptionAsString }}
                           </span>
                           <span class="import-file__dup-amount">
-                            {{ dup.amount }}
+                            <app-amount [value]="dup.amount" />
                           </span>
                           <span class="import-file__dup-description">
                             {{ dup.description }}

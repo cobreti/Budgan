@@ -32,15 +32,15 @@
         <p class="recurring-pie-chart__total" data-testid="recurring-pie-chart-total">
           <span class="income">
             {{ 'recurringPieChart.totalIncome' | translate }}:
-            {{ formatTotal(completeIncome()) }}
+            <app-amount [value]="completeIncome()" />
           </span>
           <span class="expenses">
             {{ 'recurringPieChart.totalExpense' | translate }}:
-            {{ formatTotal(completeExpenses()) }}
+            <app-amount [value]="completeExpenses()" />
           </span>
           <span class="balance">
             {{ 'recurringPieChart.balance' | translate }}:
-            {{ formatTotal(completeBalance()) }}
+            <app-amount [value]="completeBalance()" />
           </span>
         </p>
       } @else {

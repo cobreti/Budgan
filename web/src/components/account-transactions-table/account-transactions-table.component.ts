@@ -22,6 +22,7 @@ import {
   AccountTransactionModel,
   AccountTransactionRecordType,
 } from '@models/accountTransactionModel';
+import { AmountComponent } from '@components/amount/amount.component';
 
 const DEFAULT_SORT: TransactionSort = {
   field: 'dateInscription',
@@ -45,6 +46,7 @@ const SORTABLE_FIELDS: readonly TransactionSortField[] = [
     MatIconButton,
     MatIcon,
     TranslatePipe,
+    AmountComponent,
   ],
 })
 export class AccountTransactionsTableComponent {
@@ -129,14 +131,6 @@ export class AccountTransactionsTableComponent {
     this._currentPage.set(clamped);
   }
 
-  formatAmount(amount: number): string {
-    const [intPart, decPart] = amount.toFixed(2).split('.');
-    const sign = intPart.startsWith('-') ? '-' : '';
-    const intAbs = sign ? intPart.slice(1) : intPart;
-    const grouped = intAbs.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    return `${sign}${grouped}.${decPart}`;
-  }
-
   isPositiveAmount(row: AccountTransactionModel): boolean {
     return (
       row.recordType !== AccountTransactionRecordType.snapshot && row.amount > 0
@@ -147,9 +141,5 @@ export class AccountTransactionsTableComponent {
     return (
       row.recordType !== AccountTransactionRecordType.snapshot && row.amount < 0
     );
-  }
-
-  formatBalance(balance: number | undefined): string {
-    return balance === undefined ? '' : this.formatAmount(balance);
   }
 }

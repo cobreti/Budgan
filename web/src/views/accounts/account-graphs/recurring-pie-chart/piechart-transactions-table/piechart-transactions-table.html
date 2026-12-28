@@ -33,7 +33,7 @@
           <th mat-header-cell *matHeaderCellDef mat-sort-header>
             {{ 'piechartRecurringTransactionTable.amount' | translate }}
           </th>
-          <td mat-cell *matCellDef="let row">{{ row.amount }}</td>
+          <td mat-cell *matCellDef="let row"><app-amount [value]="row.amount" /></td>
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>

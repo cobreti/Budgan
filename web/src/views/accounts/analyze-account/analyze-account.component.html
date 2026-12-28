@@ -91,7 +91,7 @@
               {{ 'analyzeAccount.columnAverageAmount' | translate }}
             </mat-header-cell>
             <mat-cell *matCellDef="let item">
-              {{ item.averageAmount | number: '1.2-2' }}
+              <app-amount [value]="item.averageAmount" />
             </mat-cell>
           </ng-container>
 

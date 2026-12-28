@@ -20,6 +20,7 @@ import { ViewType } from '@/utils/recurring-month';
 import { AccountTransactionModel } from '@/Models/accountTransactionModel';
 import { PiechartTransactionsTableComponent } from './piechart-transactions-table/piechart-transactions-table';
 import { CommonModule } from '@angular/common';
+import { AmountComponent } from '@components/amount/amount.component';
 
 type RecurringSlice = {
   description: string;
@@ -44,6 +45,7 @@ export type TransactionsByCuratedDescription = Record<string, AccountTransaction
     MatOption,
     PiechartTransactionsTableComponent,
     CommonModule,
+    AmountComponent,
   ],
 })
 export class RecurringPieChartComponent {
@@ -142,14 +144,6 @@ export class RecurringPieChartComponent {
 
   onViewTypeChange(change: MatSelectChange): void {
     this.viewType.set(change.value as ViewType);
-  }
-
-  formatTotal(amount: number): string {
-    const [intPart, decPart] = amount.toFixed(2).split('.');
-    const sign = intPart.startsWith('-') ? '-' : '';
-    const intAbs = sign ? intPart.slice(1) : intPart;
-    const grouped = intAbs.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    return `${sign}${grouped}.${decPart}`;
   }
 
   onPieChartTransactionsTableClosed() {

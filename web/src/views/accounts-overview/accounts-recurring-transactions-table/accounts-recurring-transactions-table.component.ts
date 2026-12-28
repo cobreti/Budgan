@@ -18,6 +18,7 @@ import {
 } from '@/services/account-recurring-transaction.service';
 import { AccountRecurringTransactionModel } from '@/Models/accountRecurringTransactionModel';
 import { AccountModel } from '@/Models/accountModel';
+import { AmountComponent } from '@components/amount/amount.component';
 
 export type AccountRecurringTransactionsViewModel =
   AccountRecurringTransactionModel & {
@@ -29,7 +30,7 @@ export type AccountRecurringTransactionsViewModel =
   templateUrl: './accounts-recurring-transactions-table.component.html',
   styleUrl: './accounts-recurring-transactions-table.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatTableModule, MatSortModule, TranslatePipe],
+  imports: [MatTableModule, MatSortModule, TranslatePipe, AmountComponent],
 })
 export class AccountRecurringTransactionsTableComponent implements AfterViewInit {
   private readonly _recurringTransactionService =
@@ -88,14 +89,6 @@ export class AccountRecurringTransactionsTableComponent implements AfterViewInit
 
     this.transactions.set(transactions);
     this.dataSource.data = transactions;
-  }
-
-  formatAmount(amount: number): string {
-    const [intPart, decPart] = amount.toFixed(2).split('.');
-    const sign = intPart.startsWith('-') ? '-' : '';
-    const intAbs = sign ? intPart.slice(1) : intPart;
-    const grouped = intAbs.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
-    return `${sign}${grouped}.${decPart}`;
   }
 
   isPositiveAmount(row: AccountRecurringTransactionModel): boolean {

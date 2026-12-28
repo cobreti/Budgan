@@ -1,2 +1,7 @@
 web/.angular/cache/**/*
 **/.DS_Store
+test-results/**/*
+test-data/**/*
+
+
+
