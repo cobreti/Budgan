@@ -42,11 +42,43 @@ firebase emulators:start --only hosting --project demo-budgan
 
 The workflow [firebase-hosting.yml](../.github/workflows/firebase-hosting.yml) deploys the live site on each push to `main` that changes `web/`, `firebase-deploy/` or the workflow. You can also start it from the **Actions** tab. It stops if a unit test fails.
 
-Set it up once:
+GitHub signs in to Google Cloud with [Workload Identity Federation](https://docs.cloud.google.com/iam/docs/workload-identity-federation): each run gets temporary credentials, and only the `main` branch of this repository can get them. No key is created or stored.
 
-1. In the [Google Cloud console](https://console.cloud.google.com/iam-admin/serviceaccounts), select the Firebase project and create a service account with the **Firebase Hosting Admin** role.
-2. Create a JSON key for that account and download it.
-3. In the GitHub repository, under **Settings > Secrets and variables > Actions**, add:
-   - a secret named `FIREBASE_SERVICE_ACCOUNT` containing the whole JSON key,
-   - a variable named `FIREBASE_PROJECT_ID` containing the project ID.
-4. Delete the downloaded key file. Do not commit it.
+### Set up once
+
+1. Open [Cloud Shell](https://shell.cloud.google.com/) and run the following, with your project ID on the first line:
+
+```bash
+PROJECT_ID=<project-id>
+REPO=cobreti/Budgan
+NUMBER=$(gcloud projects describe $PROJECT_ID --format='value(projectNumber)')
+SA=github-deploy@$PROJECT_ID.iam.gserviceaccount.com
+
+gcloud services enable iamcredentials.googleapis.com sts.googleapis.com --project $PROJECT_ID
+
+# The account that deploys, limited to Firebase Hosting
+gcloud iam service-accounts create github-deploy --project $PROJECT_ID
+gcloud projects add-iam-policy-binding $PROJECT_ID \
+  --member serviceAccount:$SA --role roles/firebasehosting.admin
+
+# Trust GitHub's tokens, for this repository's main branch only
+gcloud iam workload-identity-pools create github --location global --project $PROJECT_ID
+gcloud iam workload-identity-pools providers create-oidc budgan \
+  --location global --project $PROJECT_ID --workload-identity-pool github \
+  --issuer-uri https://token.actions.githubusercontent.com \
+  --attribute-mapping google.subject=assertion.sub,attribute.repository=assertion.repository \
+  --attribute-condition "assertion.repository=='$REPO' && assertion.ref=='refs/heads/main'"
+
+# Let that repository use the account
+gcloud iam service-accounts add-iam-policy-binding $SA --project $PROJECT_ID \
+  --role roles/iam.workloadIdentityUser \
+  --member "principalSet://iam.googleapis.com/projects/$NUMBER/locations/global/workloadIdentityPools/github/attribute.repository/$REPO"
+
+echo "FIREBASE_PROJECT_ID=$PROJECT_ID"
+echo "GCP_SERVICE_ACCOUNT=$SA"
+echo "GCP_WORKLOAD_IDENTITY_PROVIDER=projects/$NUMBER/locations/global/workloadIdentityPools/github/providers/budgan"
+```
+
+2. In the GitHub repository, under **Settings > Secrets and variables > Actions > Variables**, add the three values printed at the end. None of them is a secret.
+
+If you had already set up a JSON key, delete it in Google Cloud and remove the `FIREBASE_SERVICE_ACCOUNT` secret from GitHub.
