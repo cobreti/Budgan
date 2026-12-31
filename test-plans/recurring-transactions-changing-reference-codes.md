@@ -1,7 +1,7 @@
 # Test plan: recurring transactions with changing reference codes
 
 ## Objective
-A recurring bill whose description carries a new reference code each time, such as `LinkedIn*P1207034394 Mountain ViewCA` then `LinkedIn*P3008068257 Mountain ViewCA`, is detected as **one** recurring item. Different bills that look alike stay separate.
+A recurring bill whose description carries a new reference code each time, such as `LinkedIn*P1207034394 Mountain ViewCA` then `LinkedIn*P3008068257 Mountain ViewCA`, is detected as **one** recurring item. Different bills that look alike stay separate. The **Recurring Transactions** pie charts show the saved series with the right rows and totals.
 
 ## Environment
 - PWA dev build: `cd web && npm run serve:pwa`, then http://localhost:4230/en
@@ -107,8 +107,38 @@ Take a screenshot of the candidates.
 
 **Expected:** the 4 rows of step 4, with the same descriptions, counts, amounts and dates, and no other row. All amounts are in red, `rgb(239, 68, 68)`. Take a screenshot.
 
-### 6. Import a new month with new codes
-1. Click **Import File**, choose `statement-oct-2026.csv`, then click **Import**.
+### 6. Check the graphs
+The legend is drawn on the chart canvas: read it from a screenshot and click its entries by position. The totals under the chart are text (`data-testid="recurring-pie-chart-total"`). Clicking a legend entry opens a table under the chart, titled with the entry's name.
+
+**Account graph**
+1. Open the account's **Graphs** tab. In the **Recurring Transactions** panel, keep **View** on **Expenses** and the default months.
+2. Read the legend and the totals, and take a screenshot.
+3. Click each legend entry in turn and read its table.
+4. Set **View** to **Income**, then set it back to **Expenses**.
+
+**Expected:** these legend entries, in this order:
+
+| Legend entry | Table rows | Sum of the table's amounts |
+|---|---|---|
+| `other` | 25 | -1 801.58 |
+| `LinkedIn * Mountain ViewCA` | 8 | -663.92 |
+| `DESIGNHUB * Mountain ViewCA` | 4 | -183.96 |
+| `CLOUDNEST * Seattle WA` | 4 | -50.96 |
+
+- Under the chart: total incomes `0.00`, total expenses `2 700.42`, balance `-2 700.42`.
+- The chart combines entries with the same description, so series A and C are **one** `LinkedIn * Mountain ViewCA` entry. Its table holds 4 rows of -45.99 and 4 rows of -119.99, and not the 250.00 one-off.
+- In the three series tables, each row keeps its own reference code and every amount is negative.
+- The `other` table holds the 250.00 one-off and no row of series A to D.
+- With **View** on **Income**, the chart is replaced by `No recurring transactions for this period.`
+
+**Home page graph**
+1. Go to http://localhost:4230/en/accounts/overview and open the **Graphs** tab. Keep the default months.
+2. Read the legend and the totals, take a screenshot, then click the `LinkedIn * Mountain ViewCA` entry.
+
+**Expected:** the legend lists `LinkedIn * Mountain ViewCA`, `DESIGNHUB * Mountain ViewCA` and `CLOUDNEST * Seattle WA`, in this order, with no `other` entry. Total incomes is `0.00`, total expenses `898.84` and balance `-898.84`. The LinkedIn table has 8 rows.
+
+### 7. Import a new month with new codes
+1. Open `Reference Codes Test`, click **Import File**, choose `statement-oct-2026.csv`, then click **Import**.
 2. On the **Transactions** tab with **All** selected, read the pager.
 3. Click **Analyze**, then the **Analyze** button on the page.
 
@@ -123,11 +153,42 @@ Take a screenshot of the candidates.
 
 **Apply** is disabled here because the set of checked boxes is unchanged. Do not count this as a failure of this plan.
 
+### 8. Check the graphs after the new import
+The October rows belong to the series saved in step 5, so the graphs include them without another **Apply**.
+
+1. Repeat step 6, with the values below.
+
+**Expected** on the account graph:
+
+| Legend entry | Table rows | Sum of the table's amounts |
+|---|---|---|
+| `other` | 31 | -2 144.60 |
+| `LinkedIn * Mountain ViewCA` | 10 | -829.90 |
+| `DESIGNHUB * Mountain ViewCA` | 5 | -229.95 |
+| `CLOUDNEST * Seattle WA` | 5 | -63.95 |
+
+- Under the chart: total incomes `0.00`, total expenses `3 268.40`, balance `-3 268.40`.
+- The LinkedIn table holds 5 rows of -45.99 and 5 rows of -119.99.
+- The other expectations of step 6 still hold.
+
+**Expected** on the home page graph: the same 3 entries, total expenses `1 123.80`, balance `-1 123.80`, and 10 rows in the LinkedIn table.
+
+2. Go back to the account's **Graphs** tab and set both **Start month** and **End month** to October 2026.
+
+**Expected:** total expenses `567.98`, and these entries:
+
+| Legend entry | Table rows | Sum of the table's amounts |
+|---|---|---|
+| `other` | 6 | -343.02 |
+| `LinkedIn * Mountain ViewCA` | 2 | -165.98 |
+| `DESIGNHUB * Mountain ViewCA` | 1 | -45.99 |
+| `CLOUDNEST * Seattle WA` | 1 | -12.99 |
+
 ## Pass criteria
-All expected results of steps 1 to 6 are met.
+All expected results of steps 1 to 8 are met.
 
 ## Not covered
 - **Larger price changes.** Grouping also depends on the amount falling in the same range, so a bigger increase can split one bill into two series, for example 45.99 then 47.99.
 - **A code at the very end** (`MERCHANT*CODE` with nothing after it). The code is not removed, so these rows would not group.
-- **The Recurring list after a new import.** It keeps the counts and dates saved by the last **Apply**, which is why step 6 checks the analysis results only.
-- Server build, Debit accounts, graphs, and codes that are not introduced by `*`.
+- **The Recurring list after a new import.** It keeps the counts and dates saved by the last **Apply**, which is why step 7 checks the analysis results only.
+- Server build, Debit accounts, the balance trend graph, and codes that are not introduced by `*`.
