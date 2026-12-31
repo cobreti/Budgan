@@ -17,7 +17,8 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  deploy:
+  # Runs third-party code (npm packages), so it gets no access to Google Cloud.
+  build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
@@ -33,10 +34,39 @@ jobs:
         shell: pwsh
         run: ./firebase-deploy/build.ps1
 
-      - name: Deploy
-        uses: FirebaseExtended/action-hosting-deploy@v0
+      - uses: actions/upload-artifact@v7
         with:
-          entryPoint: firebase-deploy
-          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          channelId: live
+          name: hosting
+          path: firebase-deploy/dist
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    environment: firebase # holds the variables used below
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # lets the job sign in to Google Cloud without a stored key
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: hosting
+          path: firebase-deploy/dist
+
+      - name: Install the Firebase CLI
+        run: npm install -g firebase-tools@16.0.1
+
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Deploy
+        shell: pwsh
+        run: ./firebase-deploy/deploy.ps1 -ProjectId '${{ vars.FIREBASE_PROJECT_ID }}' -SkipBuild
