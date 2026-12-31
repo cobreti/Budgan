@@ -79,6 +79,6 @@ echo "GCP_SERVICE_ACCOUNT=$SA"
 echo "GCP_WORKLOAD_IDENTITY_PROVIDER=projects/$NUMBER/locations/global/workloadIdentityPools/github/providers/budgan"
 ```
 
-2. In the GitHub repository, under **Settings > Secrets and variables > Actions > Variables**, add the three values printed at the end. None of them is a secret.
+2. In the GitHub repository, open **Settings > Environments**, create an environment named `firebase` and add the three values printed at the end as **environment variables**. None of them is a secret. It is also a good idea to limit the environment's deployment branches to `main`.
 
 If you had already set up a JSON key, delete it in Google Cloud and remove the `FIREBASE_SERVICE_ACCOUNT` secret from GitHub.
