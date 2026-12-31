@@ -18,7 +18,7 @@
 
   <div class="graph-row">
     <div class="graph-row-piechart">
-      @if (slices().length > 0) {
+      @if (currentViewSlices().length > 0) {
         <div class="recurring-pie-chart__chart-container">
           <canvas
             baseChart
@@ -29,6 +29,12 @@
             [attr.aria-label]="'recurringPieChart.ariaLabel' | translate"
             role="img"></canvas>
         </div>
+      } @else {
+        <p class="recurring-pie-chart__empty">
+          {{ 'recurringPieChart.noDataForRange' | translate }}
+        </p>
+      }
+      @if (slices().length > 0) {
         <p class="recurring-pie-chart__total" data-testid="recurring-pie-chart-total">
           <span class="income">
             {{ 'recurringPieChart.totalIncome' | translate }}:
@@ -42,10 +48,6 @@
             {{ 'recurringPieChart.balance' | translate }}:
             <app-amount [value]="completeBalance()" />
           </span>
-        </p>
-      } @else {
-        <p class="recurring-pie-chart__empty">
-          {{ 'recurringPieChart.noDataForRange' | translate }}
         </p>
       }
     </div>
